@@ -1,7 +1,7 @@
 {
-	"name": "@nxgt/di-hono",
+	"name": "@softistx/di-hono",
 	"version": "0.1.0",
-	"description": "A Hono middleware for @nxgt/di: a lazy Scope per request, disposed when the request ends, and typed values on c.var",
+	"description": "A Hono middleware for @softistx/di: a lazy Scope per request, disposed when the request ends, and typed values on c.var",
 	"license": "MIT",
 	"type": "module",
 	"main": "./dist/index.js",
@@ -34,8 +34,8 @@
 		"directory": "packages/di-hono"
 	},
 	"publishConfig": {
-		"registry": "https://registry.npmjs.org",
-		"access": "public"
+		"registry": "https://npm.pkg.github.com",
+		"access": "restricted"
 	},
 	"scripts": {
 		"build": "bun run ../../build.ts",
@@ -52,7 +52,7 @@
 		"hono": "4.13.8"
 	},
 	"peerDependencies": {
-		"@nxgt/di": "workspace:^",
+		"@softistx/di": "workspace:^",
 		"hono": "^4.8.0",
 		"typescript": "^6.0.3"
 	}

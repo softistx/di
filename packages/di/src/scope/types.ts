@@ -47,7 +47,7 @@ export type CreateScopeArgs<V, Slots> = [keyof Slots] extends [never]
 /**
  * `unknown` when a Scope of these maps resolves `K`, else a refusal whose
  * property name says why, as `resolve` reports it. For an integration that
- * checks Tokens before any Scope exists: `@nxgt/di-hono`'s `expose`
+ * checks Tokens before any Scope exists: `@softistx/di-hono`'s `expose`
  * intersects each Token with it.
  */
 export type ScopeResolvable<K, Singletons, Scoped> = Resolvable<

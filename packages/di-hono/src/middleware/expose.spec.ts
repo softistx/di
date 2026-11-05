@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { container, token } from '@nxgt/di';
+import { container, token } from '@softistx/di';
 import { Hono } from 'hono';
 import { ScopeNotMountedError } from '../errors/errors';
 import { di } from './di';

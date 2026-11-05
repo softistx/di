@@ -16,9 +16,10 @@ concurrency:
 jobs:
   ci:
     name: CI
-    # GitHub-hosted: this repository is public, so the minutes are free and
-    # unlimited. No service container: nothing here talks to a server.
-    runs-on: ubuntu-latest
+    # The runner comes from the org variable CI_RUNNER_LIBS, JSON: a string or a
+    # label array; ubuntu-latest when unset. No service container: nothing here
+    # talks to a server.
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
     timeout-minutes: 15
     steps:
       - name: Checkout code
@@ -60,7 +61,7 @@ jobs:
 
   # The job above runs the lockfile's toolchain: the exact versions each
   # package pins as a devDependency, the oldest end of each peer range. This
-  # one runs the newest end — the latest hono `@nxgt/di-hono`'s range accepts,
+  # one runs the newest end — the latest hono `@softistx/di-hono`'s range accepts,
   # and TypeScript within `^6.0.3` — so a range stays true after the release
   # that would break it. It resolves without a lockfile, so an upstream
   # release can turn it red with no change here: read it, do not make it a
@@ -70,7 +71,7 @@ jobs:
   # the changeset check. There is no service to start, as in the job above.
   newest-peers:
     name: Newest peers
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
     timeout-minutes: 15
     steps:
       - name: Checkout code

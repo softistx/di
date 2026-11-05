@@ -1,4 +1,4 @@
-import type { AnyToken } from '@nxgt/di';
+import type { AnyToken } from '@softistx/di';
 import type { Context, MiddlewareHandler, Next } from 'hono';
 import { ScopeNotMountedError } from '../errors/errors';
 import type { LazyScope } from '../scope/lazy-scope';

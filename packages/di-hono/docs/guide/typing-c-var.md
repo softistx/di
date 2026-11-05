@@ -9,8 +9,8 @@ Hono carries each middleware's variables into what is chained after it, so a
 chained app needs no annotation:
 
 ```ts
-import { container, token } from '@nxgt/di';
-import { di } from '@nxgt/di-hono';
+import { container, token } from '@softistx/di';
+import { di } from '@softistx/di-hono';
 import { Hono } from 'hono';
 
 interface Orders { list(): Promise<string[]> }
@@ -45,7 +45,7 @@ sees the `Env` the app was declared with. `DiEnv` builds that `Env` from the
 same values:
 
 ```ts
-import { type DiEnv } from '@nxgt/di-hono';
+import { type DiEnv } from '@softistx/di-hono';
 
 const exposed = { orders: OrdersT };
 
@@ -78,7 +78,7 @@ Here the `expose` covers every route of `ordersApi`, and `deps` is mounted on
 
 Some Hono middleware augment `ContextVariableMap` so that `c.get('x')` is typed
 in every app. The type of `c.var.scope` depends on your Container, which a
-library cannot know, so `@nxgt/di-hono` does not augment it. You may, in your
+library cannot know, so `@softistx/di-hono` does not augment it. You may, in your
 application:
 
 ```ts

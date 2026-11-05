@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { DiError } from '@nxgt/di';
+import { DiError } from '@softistx/di';
 import { ScopeNotMountedError } from './errors';
 
 describe('ScopeNotMountedError', () => {

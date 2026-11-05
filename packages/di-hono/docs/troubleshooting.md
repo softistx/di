@@ -2,7 +2,7 @@
 
 One entry for each error you can hit, headed by the message you will search
 for. Runtime errors carry a stable `code`, so match on the `code` or the class,
-never on the message. The errors of `@nxgt/di` itself, such as
+never on the message. The errors of `@softistx/di` itself, such as
 `Token 'db' is not provided` on `c.var.scope.resolve`, are in
 [its troubleshooting page](https://github.com/softistx/nxgt-di/blob/develop/packages/di/docs/troubleshooting.md).
 
@@ -68,7 +68,7 @@ const app = new Hono<DiEnv<typeof deps>>();
 
 ### `expose('orders') ran on a request with no Scope: mount its di() middleware first, with app.use(deps)`
 
-`ScopeNotMountedError`, code `DI_SCOPE_NOT_MOUNTED`. It extends `@nxgt/di`'s
+`ScopeNotMountedError`, code `DI_SCOPE_NOT_MOUNTED`. It extends `@softistx/di`'s
 `DiError`; `token` is `undefined`, and `variables` lists the keys of the map.
 
 **When:** an `expose` middleware ran on a request that the `di` it came from
@@ -88,7 +88,7 @@ app.use('/orders/*', deps.expose({ orders: OrdersT }));
 
 ### `Cannot resolve Token 'orders': the Scope has been disposed`
 
-`ScopeDisposedError`, from `@nxgt/di`, code `DI_SCOPE_DISPOSED`.
+`ScopeDisposedError`, from `@softistx/di`, code `DI_SCOPE_DISPOSED`.
 
 **When:** something resolved from `c.var.scope` after the request's chain had
 returned: usually the body of a streamed response, or a promise left running
@@ -98,10 +98,10 @@ after the handler.
 not keep scoped values past the request. See
 [Streaming](guide/request-scopes.md#streaming).
 
-### `@nxgt/di-hono: disposing the Scope of GET /orders failed`
+### `@softistx/di-hono: disposing the Scope of GET /orders failed`
 
 Logged by the default `onDisposeError`, followed by the error, often a
-`DisposeError` (`DI_DISPOSE_FAILED`) from `@nxgt/di` that holds each failure.
+`DisposeError` (`DI_DISPOSE_FAILED`) from `@softistx/di` that holds each failure.
 
 **When:** a scoped value's `dispose` threw. The response was sent unchanged.
 

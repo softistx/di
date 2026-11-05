@@ -1,6 +1,6 @@
 # Roadmap
 
-Where `@nxgt/di-hono` is going. A direction, not a commitment: the version an
+Where `@softistx/di-hono` is going. A direction, not a commitment: the version an
 item shipped in is the only number on this page.
 
 ## Now
@@ -21,4 +21,4 @@ _Nothing here yet._
 
 ## Shipped
 
-- **@nxgt/di-hono** (0.1.0): one lazy Scope per Hono request, disposed of when the request ends. The dependencies a route needs reach it as typed `c.var` values through `expose`.
+- **@softistx/di-hono** (0.1.0): one lazy Scope per Hono request, disposed of when the request ends. The dependencies a route needs reach it as typed `c.var` values through `expose`.

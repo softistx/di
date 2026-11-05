@@ -1,4 +1,4 @@
-import { type AnyToken, ScopeDisposedError } from '@nxgt/di';
+import { type AnyToken, ScopeDisposedError } from '@softistx/di';
 
 /** A Scope as the runtime sees it, its types erased. */
 export interface RuntimeScope extends AsyncDisposable {
@@ -23,7 +23,7 @@ export class LazyScope implements RuntimeScope {
 	}
 
 	// Arrow properties, not methods: `const { resolve } = c.var.scope` keeps
-	// working, as it does on a Scope of `@nxgt/di`.
+	// working, as it does on a Scope of `@softistx/di`.
 
 	readonly resolve = async (token: AnyToken): Promise<unknown> => {
 		// Once disposed, a Scope never created stays uncreated: making one now

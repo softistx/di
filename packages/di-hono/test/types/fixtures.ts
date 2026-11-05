@@ -1,4 +1,4 @@
-import { container, token } from '@nxgt/di';
+import { container, token } from '@softistx/di';
 
 /** Value types the type tests provide. */
 export interface Db {

@@ -1,12 +1,12 @@
 /**
- * The errors `@nxgt/di` throws. Each carries a stable `code`: match on it, or
+ * The errors `@softistx/di` throws. Each carries a stable `code`: match on it, or
  * on the class, never on the message.
  */
 
 /**
- * Every `code` an `@nxgt/di` error can carry, and those of its integrations,
+ * Every `code` an `@softistx/di` error can carry, and those of its integrations,
  * whose errors extend `DiError` too: `DI_SCOPE_NOT_MOUNTED` is
- * `@nxgt/di-hono`'s.
+ * `@softistx/di-hono`'s.
  */
 export type DiErrorCode =
 	| 'DI_TOKEN_NOT_PROVIDED'

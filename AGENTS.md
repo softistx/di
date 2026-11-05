@@ -5,13 +5,18 @@ Instructions for any coding agent working in `nxgt-di`.
 ## What this repository is
 
 A dependency-injection container for **applications** built on the nxgt
-packages, published to the public npm registry. Applications are its only
-consumers: no `@nxgt/*` library package depends on it.
+packages, published to GitHub Packages under `@softistx/*` (private).
+Applications are its only consumers: no `@nxgt/*` library package depends on it.
+
+`@softistx/di` and `@softistx/di-hono` were `@nxgt/di` and `@nxgt/di-hono`,
+public on npm. On 2026-11-04 the owner approved moving them to GitHub Packages
+under `@softistx`, private; the old names on npm are deprecated and get no new
+release.
 
 | package | what it is |
 | --- | --- |
-| `@nxgt/di` | the core: typed Tokens, a Container whose type grows with each `provide`, lifetimes, Scopes, Slots, disposal. **No dependency at all**, and no `reflect-metadata` |
-| `@nxgt/di-hono` | a Hono middleware: a lazy Scope per request on `c.var.scope`, disposed in `finally`, and `expose` to put resolved values on `c.var` |
+| `@softistx/di` | the core: typed Tokens, a Container whose type grows with each `provide`, lifetimes, Scopes, Slots, disposal. **No dependency at all**, and no `reflect-metadata` |
+| `@softistx/di-hono` | a Hono middleware: a lazy Scope per request on `c.var.scope`, disposed in `finally`, and `expose` to put resolved values on `c.var` |
 
 The vocabulary (Token, Provider, Container, Scope, Slot, Captive dependency...)
 is in [CONTEXT.md](./CONTEXT.md); use those words. The decisions are in
@@ -23,10 +28,10 @@ It is **Bun-first**: ESM, tested with `bun test`, no Bun-only API in the library
 
 ## Layering
 
-`@nxgt/di` depends on nothing. `@nxgt/di-hono` depends on it as a peer
+`@softistx/di` depends on nothing. `@softistx/di-hono` depends on it as a peer
 (`workspace:^`), and on Hono as a peer (`^4.8.0`, with `hono` pinned exactly
 as a devDependency, as nxgt-telemetry's `telemetry-hono` does). Never the other
-way round, and never a cycle: `@nxgt/di` names no integration, except that
+way round, and never a cycle: `@softistx/di` names no integration, except that
 `DiErrorCode` lists each integration's codes (`DI_SCOPE_NOT_MOUNTED`) so their
 errors can extend `DiError`. Siblings depend on each other by `workspace:^`.
 
@@ -59,7 +64,7 @@ green.
   in-flight promise.**
 - **`override` never mutates.** It returns a new Container, and the original
   resolves exactly as before.
-- **`@nxgt/di-hono`'s Scope is lazy and always disposed of.** A request that
+- **`@softistx/di-hono`'s Scope is lazy and always disposed of.** A request that
   resolves nothing creates no Scope and never calls `slots`; one that does has
   its Scope disposed of after `next()`, whether the handler returned or threw,
   and a disposal failure goes to `onDisposeError`, never into the response.
@@ -101,8 +106,8 @@ CI runs the same, in this order, with no service container.
   and so does `test/consumer`. Under `strictFunctionTypes: false` an annotation
   can claim a Token that is provided later. The captive refusal still holds, but
   provide order does not. Do not remove `strict` from the consumer config.
-- **`@nxgt/di-hono` runs against `@nxgt/di`'s `dist/`.** Its specs and type
-  tests import `@nxgt/di` through the workspace link, whose `exports` point at
+- **`@softistx/di-hono` runs against `@softistx/di`'s `dist/`.** Its specs and type
+  tests import `@softistx/di` through the workspace link, whose `exports` point at
   `dist/`. After changing `packages/di/src`, run `bun run build` before testing
   `di-hono`, or it tests the previous build.
 - **Imports carry no extension** (`'./token'`, never `'./token.js'`), and
@@ -110,7 +115,7 @@ CI runs the same, in this order, with no service container.
   bug.
 - **A new package starts `"private": true`.** Removing it is a deliberate commit of
   its own, made when the package's first release is ready, never as a side effect.
-  `@nxgt/di` went public that way for 0.1.0, and `@nxgt/di-hono` for its own 0.1.0.
+  `@softistx/di` was released that way for 0.1.0, and `@softistx/di-hono` for its own 0.1.0.
 - **The skeleton is nxgt-data's.** The shared root files are byte-for-byte
   copies; fix a drift in nxgt-data first. The `diff` loop is in the
   `nxgt-monorepo:lay-out-a-library-monorepo` skill.
@@ -120,7 +125,7 @@ CI runs the same, in this order, with no service container.
   fails (`scripts/verify-artifacts.ts` only sequences them; each lives in
   `scripts/artifacts/`, one module per responsibility, a spec beside each pure
   one): `packages.ts` reads the workspace, `tarball.ts` a tarball's entries,
-  `manifest.ts` its dependency fields, `registry.ts` asks npm, then `stale.ts`,
+  `manifest.ts` its dependency fields, `registry.ts` asks npmjs, then `stale.ts`,
   `install.ts`, `load.ts`, `classes.ts`, `imports.ts` (which `declarations.ts`
   serves), `types.ts` (with `resolve-types.ts`), `load.ts` again for the bins,
   and `emit.ts`.
@@ -128,11 +133,12 @@ CI runs the same, in this order, with no service container.
     resolve, a required peer on no registry, an exact pin on a sibling, a
     package listing itself, a licence other than MIT or no `LICENSE`, a `files`
     entry the tarball holds nothing under, test code shipped, and a scoped
-    package without `publishConfig.access: "public"`. `siblings.ts` holds the
+    package whose `publishConfig` is not
+    `{ registry: "https://npm.pkg.github.com", access: "restricted" }`. `siblings.ts` holds the
     sibling-range rule: a sibling range must be exactly the one its
     `workspace:` spec produces beside the sibling's version in the workspace,
-    which is what a stale `bun.lock` gets wrong. `@nxgt/di-hono`'s `workspace:^`
-    peer on `@nxgt/di` passes it with the current `bun.lock`.
+    which is what a stale `bun.lock` gets wrong. `@softistx/di-hono`'s `workspace:^`
+    peer on `@softistx/di` passes it with the current `bun.lock`.
   - `imports.ts` fails a built import (the `.js` through Bun's scanner, the
     `.d.ts` through `declarations.ts`) of a package the manifest does not
     declare in `dependencies`, `peerDependencies` or `optionalDependencies`;
@@ -147,6 +153,25 @@ CI runs the same, in this order, with no service container.
   nxgt-data's; fix a drift in nxgt-data first. Only `install.ts` and
   `verify-artifacts.ts` differ (see below).
 
+## Releases: GitHub Packages, private
+
+Changesets: merging to `develop` opens a "Version packages" PR, and merging it
+publishes. `scripts/publish.ts` reads GitHub Packages (`isPublished`: a 404
+means not published, a 401 or 403 throws). Every package's `publishConfig` is
+`{ "registry": "https://npm.pkg.github.com", "access": "restricted" }`, which
+`verify:artifacts` checks, and `.changeset/config.json` says `restricted`. The
+release job has `permissions: packages: write` and publishes with the job's
+`GITHUB_TOKEN`, read through `bunfig.toml` (`[install.scopes] "@softistx"`),
+never a committed `.npmrc`: an unset variable there sends an empty token and a
+401. No npm environment or `NPM_TOKEN`. An install step that reads @softistx
+packages from another repository sets `GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}`
+(an org secret reaching private repositories); nothing here needs one yet.
+Locally, `export GITHUB_TOKEN=$(gh auth token)`. Workflows run on
+`${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}` and set up Node 24.
+
+After a publish, check `gh api /orgs/softistx/packages/npm/di -q .visibility`
+(and `di-hono`) answers `private`.
+
 ## Declared divergences from nxgt-data
 
 - `tsconfig.base.json` is nxgt-data's strict one (not nxgt-telemetry's, which
@@ -157,7 +182,7 @@ CI runs the same, in this order, with no service container.
   service steps (`timeout-minutes` is this repository's own, 15), and
   `scripts/newest-peers.ts` and its spec are byte copies of nxgt-data's. The
   job rewrites every manifest that installs a peer to the newest end of its
-  range (`hono` `^4.8.0` in `@nxgt/di-hono`, `typescript` `^6.0.3`), deletes
+  range (`hono` `^4.8.0` in `@softistx/di-hono`, `typescript` `^6.0.3`), deletes
   `bun.lock`, installs, then builds, typechecks, tests and verifies the
   artifacts. Run on 2026-10-06 it resolved hono 4.13.13 and TypeScript 6.0.3
   and passed. It is informational, not a required check: an upstream release
@@ -166,6 +191,9 @@ CI runs the same, in this order, with no service container.
 - No `check-nxgt-versions`, `meilisearch`, `redis` or `seaweedfs` scripts: they
   serve nxgt-data's servers and packages.
 - `typecheck` adds `typecheck:consumer`.
+- `bunfig.toml`, `scripts/publish.ts`, `scripts/artifacts/manifest.ts`, the
+  workflows and `.github/actions/setup` publish to GitHub Packages under
+  `@softistx`, private, as nxgt-janus and nxgt-zod do (the move of 2026-11-04).
 - `.github/workflows/deprecate.yml` is nxgt-telemetry's, taken as is, because
   nxgt-data has none. `nxgt-versions.yml` is dropped along with
   `check-nxgt-versions`. The CI timeout is 15 minutes, against nxgt-data's 25,

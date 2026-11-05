@@ -1,4 +1,4 @@
-import type { AnyToken, Container } from '@nxgt/di';
+import type { AnyToken, Container } from '@softistx/di';
 import type { Context, Next } from 'hono';
 import { LazyScope, type RuntimeScope } from '../scope/lazy-scope';
 import { exposeFrom, type Scopes } from './expose';
@@ -17,7 +17,7 @@ interface RuntimeOptions {
 
 function logDisposeError(error: unknown, c: Context): void {
 	console.error(
-		`@nxgt/di-hono: disposing the Scope of ${c.req.method} ${c.req.path} failed`,
+		`@softistx/di-hono: disposing the Scope of ${c.req.method} ${c.req.path} failed`,
 		error,
 	);
 }

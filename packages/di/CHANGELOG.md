@@ -1,4 +1,4 @@
-# @nxgt/di
+# @softistx/di
 
 ## 0.2.0
 

@@ -5,7 +5,7 @@
 A **Token** stands for one dependency. You give it its value type and a name:
 
 ```ts
-import { token } from '@nxgt/di';
+import { token } from '@softistx/di';
 
 export const Config = token<{ url: string }>()('config');
 export const Db = token<Database>()('db');
@@ -27,7 +27,7 @@ To accept any Token in a helper of your own, type the parameter as `AnyToken`.
 `TokenValue<K>` reads a Token's value type back:
 
 ```ts
-import type { AnyToken, TokenValue } from '@nxgt/di';
+import type { AnyToken, TokenValue } from '@softistx/di';
 
 function describe<K extends AnyToken>(t: K): string {
   return `Token '${t.name}'`;
@@ -41,7 +41,7 @@ type Db = TokenValue<typeof Db>; // Database
 value. The factory receives `{ get }`, and it may be sync or async:
 
 ```ts
-import { container } from '@nxgt/di';
+import { container } from '@softistx/di';
 
 const app = container()
   .provide(Config, () => ({ url: 'mongodb://localhost/app' }))
@@ -132,7 +132,7 @@ A factory declared apart is typed by what it uses, and fits every Container
 that provides at least that:
 
 ```ts
-import type { Factory, NoTokens } from '@nxgt/di';
+import type { Factory, NoTokens } from '@softistx/di';
 
 const audit: Factory<{ db: Db }, NoTokens, Audit> = async ({ get }) => new Audit(await get(Db));
 app.provide(AuditToken, audit);

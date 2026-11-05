@@ -1,6 +1,6 @@
-# @nxgt/di-hono
+# @softistx/di-hono
 
-A [Hono](https://hono.dev) middleware for [`@nxgt/di`](https://www.npmjs.com/package/@nxgt/di):
+A [Hono](https://hono.dev) middleware for [`@softistx/di`](../di):
 each request gets its own Scope, created only if the request uses it and
 disposed of when the request ends. Routes get the values they need as plain,
 typed `c.var` entries, and a Token the Container does not provide fails to
@@ -8,11 +8,19 @@ compile.
 
 ## Install
 
-```sh
-bun add @nxgt/di-hono @nxgt/di hono typescript
+The package is private, on GitHub Packages. Map the scope in `bunfig.toml`
+and export a token with `read:packages`:
+
+```toml
+[install.scopes]
+"@softistx" = { url = "https://npm.pkg.github.com/", token = "$GITHUB_TOKEN" }
 ```
 
-`@nxgt/di`, `hono` (`^4.8.0`) and `typescript` (`^6.0.3`) are **required**
+```sh
+bun add @softistx/di-hono @softistx/di hono typescript
+```
+
+`@softistx/di`, `hono` (`^4.8.0`) and `typescript` (`^6.0.3`) are **required**
 peers. Your `tsconfig.json` needs:
 
 ```jsonc
@@ -27,8 +35,8 @@ peers. Your `tsconfig.json` needs:
 ## Usage
 
 ```ts
-import { container, token } from '@nxgt/di';
-import { di } from '@nxgt/di-hono';
+import { container, token } from '@softistx/di';
+import { di } from '@softistx/di-hono';
 import { Hono } from 'hono';
 
 interface Principal { id: string }
@@ -79,7 +87,7 @@ For an app declared first and filled in later, `DiEnv` builds its `Env` from
 the same values:
 
 ```ts
-import { type DiEnv } from '@nxgt/di-hono';
+import { type DiEnv } from '@softistx/di-hono';
 
 const exposed = { orders: OrdersT };
 const api = new Hono<DiEnv<typeof deps, typeof exposed>>();
@@ -114,7 +122,7 @@ api.get('/orders', async (c) => c.json(await c.var.orders.list()));
 
 ## Errors
 
-The runtime errors extend `@nxgt/di`'s `DiError` and carry a stable `code`:
+The runtime errors extend `@softistx/di`'s `DiError` and carry a stable `code`:
 match on it or on the class, never on the message.
 
 | Class | `code` | Meaning |
@@ -122,7 +130,7 @@ match on it or on the class, never on the message.
 | `ScopeNotMountedError` | `DI_SCOPE_NOT_MOUNTED` | an `expose` ran on a request its `di` middleware is not mounted on |
 
 The types cannot see the order middleware is mounted in, so this one is a
-runtime error. The errors of `@nxgt/di` itself (a disposed Container, a failing
+runtime error. The errors of `@softistx/di` itself (a disposed Container, a failing
 factory) reach your `app.onError` unchanged.
 
 ## Documentation

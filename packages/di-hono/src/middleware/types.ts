@@ -4,7 +4,7 @@ import type {
 	Scope,
 	ScopeResolvable,
 	TokenValue,
-} from '@nxgt/di';
+} from '@softistx/di';
 import type { Context, MiddlewareHandler } from 'hono';
 
 /** Carries a `Di`'s Scope type. Type-only: no middleware has it at runtime. */
