@@ -1,5 +1,11 @@
 # @softistx/di
 
+## 0.3.0
+
+### Minor Changes
+
+- [`3575c9c`](https://github.com/softistx/nxgt-di/commit/3575c9cfc94f37749dc44ee8cdd6b3e7c31af12a) - The packages moved from `@nxgt/di` and `@nxgt/di-hono` (npm) to `@softistx/di` and `@softistx/di-hono` on GitHub Packages, private. Nothing in the API changed: replace the names in your imports and `package.json`, and map the `@softistx` scope to `https://npm.pkg.github.com/` with a token that has `read:packages` (in `bunfig.toml`, never a committed `.npmrc`).
+
 ## 0.2.0
 
 ### Minor Changes
