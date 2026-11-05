@@ -1,0 +1,109 @@
+name: Nightly
+
+# What a pull request's CI (ci.yml) no longer runs (owner's rule of
+# 2026-11-05, "CI stays light"): the matrix that installs versions bun.lock
+# does not hold (the newest peers). Every night on `develop`, and on demand. A
+# red run here is read, not required.
+#
+# `verify:artifacts` also runs before every publish (release.yml).
+
+on:
+  schedule:
+    # 07:23 UTC, off the hour, when scheduled runs queue.
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  # The lockfile's toolchain: the exact versions each package pins as a
+  # devDependency, the oldest end of each peer range. It is the only job that
+  # SAVES the Bun cache (the setup action's default), so each night warms the
+  # cache develop's pull requests restore; the matrix below never runs here, so
+  # a red peers night still leaves the cache saved.
+  full:
+    name: Full
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup
+        uses: ./.github/actions/setup
+      - name: Build packages
+        run: bun run build
+      - name: Type checking
+        run: bun run typecheck
+      - name: Run tests
+        run: bun run test
+      - name: Verify the built artifacts load
+        run: bun run verify:artifacts
+
+  # The job above runs the lockfile's toolchain. This one runs the newest end
+  # of each peer range — the latest hono `@softistx/di-hono`'s range accepts, and
+  # TypeScript within `^6.0.3` — so a range
+  # stays true after the release that would break it. It resolves without a
+  # lockfile, so an upstream release can turn it red with no change here: read
+  # it, do not make it a required check.
+  newest-peers:
+    name: Newest peers
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup
+        uses: ./.github/actions/setup
+        with:
+          # It installs versions bun.lock does not hold, so it restores the
+          # Bun cache and never writes it.
+          save-cache: 'false'
+      - name: Use the newest peers
+        run: bun scripts/newest-peers.ts && rm bun.lock && bun install
+        env:
+          GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+      - name: Build packages
+        run: bun run build
+      - name: Type checking
+        run: bun run typecheck
+      - name: Run tests
+        run: bun run test
+      - name: Verify the built artifacts load
+        run: bun run verify:artifacts
+
+  # One issue for a red night, opened or updated, and closed by the next green run.
+  alert:
+    name: Alert
+    needs: [full, newest-peers]
+    if: ${{ always() && github.event_name == 'schedule' }}
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TITLE: Nightly run failed
+    steps:
+      - name: Open or update the issue
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          body="A job of the nightly run failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 500 --json number,title --jq "map(select(.title == env.TITLE))[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "$body"
+          fi
+      - name: Close the issue
+        if: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+        run: |
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 500 --json number,title --jq "map(select(.title == env.TITLE))[0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "Green again: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi

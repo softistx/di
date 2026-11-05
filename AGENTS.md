@@ -91,6 +91,17 @@ bun run changeset:status # on a branch cut from develop
 
 CI runs the same, in this order, with no service container.
 
+CI stays light (owner, 2026-11-05). `ci.yml` is one job on pull requests only:
+Biome, build, typecheck, tests, `verify:artifacts` and the changeset check.
+There are two packages and `di-hono` peers `di`, so a change to either is the
+whole workspace: no affected selection (`scripts/affected.ts`), the job runs
+everything. `nightly.yml` (07:23 UTC on `develop`, and `workflow_dispatch`)
+holds what installs outside the lock: `newest-peers` (restore-only Bun cache,
+`save-cache: 'false'`), beside `full`, which runs on the lock and is the one
+job that **saves** the Bun cache, so each night warms the cache develop's pull
+requests restore. `alert` opens or updates one "Nightly run failed" issue, and
+closes it on the next green run.
+
 ## Traps
 
 - **The type tests run twice.** `packages/*/test/types` is typechecked by each
@@ -177,17 +188,19 @@ After a publish, check `gh api /orgs/softistx/packages/npm/di -q .visibility`
 - `tsconfig.base.json` is nxgt-data's strict one (not nxgt-telemetry's, which
   still carries `experimentalDecorators`: this library's premise is that it does
   not need them).
-- `ci.yml` has no service caches; it does not run on `push` to `develop`
-  (nothing is cached). Its `newest-peers` job is nxgt-data's, minus the
-  service steps (`timeout-minutes` is this repository's own, 15), and
-  `scripts/newest-peers.ts` and its spec are byte copies of nxgt-data's. The
-  job rewrites every manifest that installs a peer to the newest end of its
-  range (`hono` `^4.8.0` in `@softistx/di-hono`, `typescript` `^6.0.3`), deletes
-  `bun.lock`, installs, then builds, typechecks, tests and verifies the
-  artifacts. Run on 2026-10-06 it resolved hono 4.13.13 and TypeScript 6.0.3
-  and passed. It is informational, not a required check: an upstream release
-  can turn it red with no change here. Run the script on a throwaway checkout,
-  never commit what it writes. It leaves out Biome and the changeset check.
+- `ci.yml` and `nightly.yml`: no service caches, no `push` trigger, no
+  affected selection (two coupled packages: a change to either is the whole
+  workspace), a 15-minute timeout against nxgt-data's 25 since there are no
+  services to start. The `newest-peers` job lives in `nightly.yml`; it is
+  nxgt-data's minus the service steps, and `scripts/newest-peers.ts` and its
+  spec are byte copies of nxgt-data's. The job rewrites every manifest that
+  installs a peer to the newest end of its range (`hono` `^4.8.0` in
+  `@softistx/di-hono`, `typescript` `^6.0.3`), deletes `bun.lock`, installs,
+  then builds, typechecks, tests and verifies the artifacts. Run on
+  2026-10-06 it resolved hono 4.13.13 and TypeScript 6.0.3 and passed. It is
+  informational, not a required check: an upstream release can turn it red
+  with no change here. Run the script on a throwaway checkout, never commit
+  what it writes. It leaves out Biome and the changeset check.
 - No `check-nxgt-versions`, `meilisearch`, `redis` or `seaweedfs` scripts: they
   serve nxgt-data's servers and packages.
 - `typecheck` adds `typecheck:consumer`.
