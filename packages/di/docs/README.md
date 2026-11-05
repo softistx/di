@@ -1,4 +1,4 @@
-# @nxgt/di documentation
+# @softistx/di documentation
 
 ## Guides
 

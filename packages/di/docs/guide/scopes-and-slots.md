@@ -7,7 +7,7 @@ request. It makes the scoped values, holds the request's own values (its
 ## Scopes
 
 ```ts
-import { container, token } from '@nxgt/di';
+import { container, token } from '@softistx/di';
 
 const Db = token<Database>()('db');
 const RequestId = token<string>()('requestId');

@@ -13,7 +13,7 @@
       },
     },
     "packages/di": {
-      "name": "@nxgt/di",
+      "name": "@softistx/di",
       "version": "0.2.0",
       "devDependencies": {
         "@types/bun": "^1.4.0",
@@ -23,14 +23,14 @@
       },
     },
     "packages/di-hono": {
-      "name": "@nxgt/di-hono",
+      "name": "@softistx/di-hono",
       "version": "0.1.0",
       "devDependencies": {
         "@types/bun": "^1.4.0",
         "hono": "4.13.8",
       },
       "peerDependencies": {
-        "@nxgt/di": "workspace:^",
+        "@softistx/di": "workspace:^",
         "hono": "^4.8.0",
         "typescript": "^6.0.3",
       },
@@ -102,11 +102,11 @@
 
     "@manypkg/tools": ["@manypkg/tools@2.1.2", "", { "dependencies": { "jju": "^1.4.0", "tinyglobby": "^0.2.13", "yaml": "^2.9.0" } }, "sha512-6QEf6yqFbETdwGITKq57aYoPfX/3K8XFNwsAlx0C1M7o8cb79sv1M3w+tWuWvIcSbNqrLF7OD7YpZMVVz335hQ=="],
 
-    "@nxgt/di": ["@nxgt/di@workspace:packages/di"],
-
-    "@nxgt/di-hono": ["@nxgt/di-hono@workspace:packages/di-hono"],
-
     "@pnpm/deps.graph-sequencer": ["@pnpm/deps.graph-sequencer@1100.0.1", "", {}, "sha512-pOr5+q1fLYKwFN3LAJuGZEnfXDcQ73zqgDHMtGy+K+uIoUqyY+6MeDCWFwfu+4EFuq76I5EPFofoNAI+Bmmq4A=="],
+
+    "@softistx/di": ["@softistx/di@workspace:packages/di"],
+
+    "@softistx/di-hono": ["@softistx/di-hono@workspace:packages/di-hono"],
 
     "@types/bun": ["@types/bun@1.4.2", "", { "dependencies": { "bun-types": "1.4.2" } }, "sha512-GimotNn7+ZV0uVArItBbriZsR1oNf0+WTzPkdcFrzShI7k2norL0uzEaJT8T33dWr7O/c9ZDuAFQrctKCi72oQ=="],
 

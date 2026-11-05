@@ -1,4 +1,4 @@
-# @nxgt/di-hono
+# @softistx/di-hono
 
 ## 0.1.0
 

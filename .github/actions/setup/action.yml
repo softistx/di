@@ -4,17 +4,27 @@ description: 'Common setup steps for CI jobs'
 runs:
   using: 'composite'
   steps:
-    # GitHub-hosted runners carry no Bun, and the version must match the one
+    # Node for the tools that run under node (changesets, tsc): the runners'
+    # system Node may be older (18 on the self-hosted ones).
+    - name: Setup Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+    # The runners carry no Bun, and the version must match the one
     # the lockfile was written with.
     - name: Setup Bun
       uses: oven-sh/setup-bun@v2
       with:
         bun-version: 1.4.2
     - name: Install dependencies
-      # No token: @nxgt/* are public on npmjs, and installing them needs no
-      # authentication. Only the release job authenticates, through bunfig.toml
-      # reading NPM_TOKEN.
+      # bunfig.toml reads GITHUB_TOKEN for the @softistx scope (GitHub
+      # Packages, private). Nothing here depends on one today, so it is only
+      # used the day an install resolves one; a composite action cannot read
+      # `secrets`, so a job that installs a sibling @softistx package passes
+      # PACKAGES_TOKEN (the org secret reaching private repositories) itself.
       #
       # No Biome step: ci.yml runs the Biome bun.lock resolved, `bunx biome ci`.
       run: bun i --frozen-lockfile
       shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}

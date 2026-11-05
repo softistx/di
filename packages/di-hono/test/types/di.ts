@@ -2,7 +2,7 @@
  * Type tests for `di`'s options. Checked by `bun run typecheck`, never run.
  */
 
-import type { Scope } from '@nxgt/di';
+import type { Scope } from '@softistx/di';
 import { Hono } from 'hono';
 import { di } from '../../src/index';
 import type { Equal } from './assert';

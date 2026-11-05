@@ -1,4 +1,4 @@
-# @nxgt/di
+# @softistx/di
 
 Wire an application's services with typed Tokens: a missing or Captive
 dependency fails to compile. No decorators, no `reflect-metadata`, and no
@@ -7,8 +7,16 @@ Bun-only API, so it also runs on Node.
 
 ## Install
 
+The package is private, on GitHub Packages. Map the scope in `bunfig.toml`
+and export a token with `read:packages`:
+
+```toml
+[install.scopes]
+"@softistx" = { url = "https://npm.pkg.github.com/", token = "$GITHUB_TOKEN" }
+```
+
 ```sh
-bun add @nxgt/di typescript
+bun add @softistx/di typescript
 ```
 
 `typescript` (`^6.0.3`) is a **required** peer: the checks are in the types.
@@ -39,7 +47,7 @@ factory sees only the Tokens provided before it, so a missing dependency, or
 a cycle, fails to compile.
 
 ```ts
-import { container, token } from '@nxgt/di';
+import { container, token } from '@softistx/di';
 
 declare class Database {
   static connect(url: string): Promise<Database>;
@@ -68,7 +76,7 @@ per Scope) or `'transient'` (new on every resolve). A singleton must not hold
 a scoped value: that is a Captive dependency, and it does not compile.
 
 ```ts
-import { container, token } from '@nxgt/di';
+import { container, token } from '@softistx/di';
 
 const RequestId = token<string>()('requestId');
 const Audit = token<{ requestId: string }>()('audit');
@@ -89,7 +97,7 @@ is a scoped Token whose value comes from outside; every `createScope` must be
 given each Slot, keyed by the Token's name.
 
 ```ts
-import { container, token } from '@nxgt/di';
+import { container, token } from '@softistx/di';
 
 interface User {
   id: string;
@@ -118,7 +126,7 @@ A Module is a reusable group of Providers that states which Tokens it needs.
 `use` fails to compile if the Container does not provide them.
 
 ```ts
-import { container, defineModule, token } from '@nxgt/di';
+import { container, defineModule, token } from '@softistx/di';
 
 declare class Database {
   static connect(url: string): Promise<Database>;
@@ -142,7 +150,7 @@ const app = container()
 the original is unchanged. The Container does not dispose of that value.
 
 ```ts
-import { container, token } from '@nxgt/di';
+import { container, token } from '@softistx/di';
 
 interface Mailer {
   send(to: string): Promise<void>;
@@ -169,7 +177,7 @@ Container (or leaving an `await using` block) disposes of every value it made,
 in reverse creation order.
 
 ```ts
-import { container, token } from '@nxgt/di';
+import { container, token } from '@softistx/di';
 
 const Conn = token<{ close(): Promise<void> }>()('conn');
 
@@ -183,7 +191,7 @@ await app.init(); // rejects with the first factory's error
 
 ## Exports
 
-`@nxgt/di` is the only subpath.
+`@softistx/di` is the only subpath.
 
 | Export | Kind | What it is |
 | --- | --- | --- |
@@ -200,7 +208,7 @@ await app.init(); // rejects with the first factory's error
 | `SlotOverrideError` | class | see Errors |
 | `ModuleEscapedError` | class | see Errors |
 | `DisposeError` | class | see Errors |
-| `DiErrorCode` | type | the union of every `code`, `@nxgt/di-hono`'s `DI_SCOPE_NOT_MOUNTED` included |
+| `DiErrorCode` | type | the union of every `code`, `@softistx/di-hono`'s `DI_SCOPE_NOT_MOUNTED` included |
 | `Container` | type | the Container, typed by its Singletons, Scoped and Slots maps |
 | `NoTokens` | type | the map of an empty Container |
 | `Scope` | type | what `createScope` returns |

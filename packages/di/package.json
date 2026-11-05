@@ -1,5 +1,5 @@
 {
-	"name": "@nxgt/di",
+	"name": "@softistx/di",
 	"version": "0.2.0",
 	"description": "Wire an application's services with typed Tokens: a missing or captive dependency fails to compile",
 	"license": "MIT",
@@ -33,8 +33,8 @@
 		"directory": "packages/di"
 	},
 	"publishConfig": {
-		"registry": "https://registry.npmjs.org",
-		"access": "public"
+		"registry": "https://npm.pkg.github.com",
+		"access": "restricted"
 	},
 	"scripts": {
 		"build": "bun run ../../build.ts",

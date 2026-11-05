@@ -21,8 +21,9 @@
  * announcing one without creating it fails the release after every package is
  * already on the registry, which is the worst place to fail.
  *
- * Credentials come from `bunfig.toml`, which reads `$NPM_TOKEN` from the
- * environment. Nothing is written to `~/.npmrc`.
+ * Credentials come from `bunfig.toml`, which reads `$GITHUB_TOKEN` (the
+ * release job's `GITHUB_TOKEN`) from the environment. Nothing is written to
+ * `~/.npmrc`.
  */
 
 import { appendFile } from 'node:fs/promises';
@@ -46,7 +47,8 @@ export async function appendChangesetsOutput(
 }
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
-const REGISTRY = 'https://registry.npmjs.org';
+/** GitHub Packages: the packages are private, so every read needs a token. */
+const REGISTRY = 'https://npm.pkg.github.com';
 
 export type Pkg = {
 	name: string;
@@ -55,23 +57,23 @@ export type Pkg = {
 	deps: Set<string>;
 };
 
-async function readPackages(): Promise<Pkg[]> {
+export async function readPackages(root: string = ROOT): Promise<Pkg[]> {
 	const pkgs: Pkg[] = [];
 	for (const rel of [
-		...new Bun.Glob('packages/*/package.json').scanSync(ROOT),
+		...new Bun.Glob('packages/*/package.json').scanSync(root),
 	].sort()) {
-		const m = await Bun.file(join(ROOT, rel)).json();
+		const m = await Bun.file(join(root, rel)).json();
 		if (m.private) continue;
 		const deps = new Set<string>();
 		for (const field of ['dependencies', 'peerDependencies']) {
 			for (const dep of Object.keys(m[field] ?? {})) {
-				if (dep.startsWith('@nxgt/')) deps.add(dep);
+				if (dep.startsWith('@softistx/')) deps.add(dep);
 			}
 		}
 		pkgs.push({
 			name: m.name,
 			version: m.version,
-			dir: join(ROOT, rel.replace(/\/package\.json$/, '')),
+			dir: join(root, rel.replace(/\/package\.json$/, '')),
 			deps,
 		});
 	}
@@ -101,19 +103,44 @@ export function inDependencyOrder(pkgs: Pkg[]): Pkg[] {
 	return order;
 }
 
-/** Already on the registry at this exact version? Then there is nothing to do. */
-async function isPublished(name: string, version: string): Promise<boolean> {
-	const res = await fetch(
-		`${REGISTRY}/${name.replace('/', '%2F')}/${version}`,
-	).catch(() => null);
-	return res?.ok === true;
+/**
+ * Already on the registry at this exact version? Then there is nothing to do.
+ * GitHub Packages has no per-version document, so this reads the package's
+ * document and looks the version up. Only a 404 means "never published"; a
+ * 401 or 403 is a token problem and throws rather than letting `bun publish`
+ * try a version that may exist.
+ */
+export async function isPublished(
+	name: string,
+	version: string,
+	fetcher: typeof fetch = fetch,
+): Promise<boolean> {
+	const token = process.env['GITHUB_TOKEN'];
+	if (!token) {
+		throw new Error(
+			'GITHUB_TOKEN is unset: it authenticates the GitHub Packages reads and publishes',
+		);
+	}
+	const res = await fetcher(`${REGISTRY}/${name.replace('/', '%2F')}`, {
+		headers: { authorization: `Bearer ${token}` },
+	});
+	if (res.status === 404) return false;
+	if (!res.ok) {
+		throw new Error(
+			`${name}: GitHub Packages answered ${res.status} (a 401 or 403 means the token lacks packages access)`,
+		);
+	}
+	const doc = (await res.json().catch(() => null)) as {
+		versions?: Record<string, unknown>;
+	} | null;
+	return doc?.versions?.[version] !== undefined;
 }
 
 async function main(): Promise<void> {
 	const packages = inDependencyOrder(await readPackages());
 	let published = 0;
 	let failed = 0;
-	const changesetsOutput = process.env.CHANGESETS_OUTPUT;
+	const changesetsOutput = process.env['CHANGESETS_OUTPUT'];
 
 	for (const pkg of packages) {
 		if (await isPublished(pkg.name, pkg.version)) {
@@ -167,9 +194,8 @@ async function main(): Promise<void> {
 
 	if (failed > 0) {
 		console.error(
-			'\nA publish failed. If it says two-factor authentication is required, the\n' +
-				'token in $NPM_TOKEN is not a granular access token — npm no longer\n' +
-				'accepts classic tokens for publishing. See AGENTS.md.',
+			'\nA publish failed. A 401 or 403 means $GITHUB_TOKEN lacks\n' +
+				'`packages: write` on this repository. See AGENTS.md.',
 		);
 		process.exit(1);
 	}

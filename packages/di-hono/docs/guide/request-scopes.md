@@ -6,8 +6,8 @@ it is created, how routes get their values, and when it is disposed of.
 ## Mounting
 
 ```ts
-import { container, token } from '@nxgt/di';
-import { di } from '@nxgt/di-hono';
+import { container, token } from '@softistx/di';
+import { di } from '@softistx/di-hono';
 import { Hono } from 'hono';
 
 interface Db { query(sql: string): Promise<unknown[]> }
@@ -37,7 +37,7 @@ middleware has disposed of it, `c.var.scope` is the outer Scope again, so an
 outer middleware's code after its `await next()` resolves from its own Scope.
 Each `expose` always uses the Scope of the `di` it came from.
 
-`c.var.scope` is a Scope of `@nxgt/di`: `resolve` takes any Token the Container
+`c.var.scope` is a Scope of `@softistx/di`: `resolve` takes any Token the Container
 provides, singletons included, and always returns a Promise. Its `resolve` is
 bound, so `const { resolve } = c.var.scope` works.
 

@@ -1,8 +1,8 @@
 // An app's exported middleware and routes, whose types are inferred: a
-// declaration build must be able to name each through `@nxgt/di-hono`,
-// `@nxgt/di` and `hono` alone (TS2883 otherwise).
-import { container, token } from '@nxgt/di';
-import { type DiEnv, di } from '@nxgt/di-hono';
+// declaration build must be able to name each through `@softistx/di-hono`,
+// `@softistx/di` and `hono` alone (TS2883 otherwise).
+import { container, token } from '@softistx/di';
+import { type DiEnv, di } from '@softistx/di-hono';
 import { Hono } from 'hono';
 
 interface Orders {

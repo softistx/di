@@ -4,7 +4,7 @@ A **Module** is a reusable group of Providers that states which Tokens it
 needs, and is added to a Container that already provides them.
 
 ```ts
-import { container, defineModule, token } from '@nxgt/di';
+import { container, defineModule, token } from '@softistx/di';
 import { Database, UserRepository } from './db'; // your own classes
 
 interface AppConfig {

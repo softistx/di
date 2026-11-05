@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { container, ScopeDisposedError, token } from '@nxgt/di';
+import { container, ScopeDisposedError, token } from '@softistx/di';
 import { LazyScope, type RuntimeScope } from './lazy-scope';
 
 const Name = token<string>()('name');
