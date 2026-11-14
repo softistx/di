@@ -5,7 +5,7 @@ with typed Tokens: a missing or captive dependency fails to compile.
 
 | Package | |
 | --- | --- |
-| [`@softistx/di`](packages/di) | the container: Tokens, Providers, lifetimes, Scopes, disposal. No dependency. Private, on GitHub Packages |
+| [`@softistx/di`](packages/di) | the container: Tokens, Providers, lifetimes, Scopes, disposal. No dependency. Private, on npm.softistx.com |
 
 The vocabulary is in [CONTEXT.md](CONTEXT.md); the decisions behind it are in
 [docs/adr/](docs/adr).

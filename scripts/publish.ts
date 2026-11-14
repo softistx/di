@@ -27,14 +27,15 @@
  * on its own whether the version is there, so a run that failed half-way
  * resumes where it stopped. Credentials never touch a file: each publish gets
  * a temporary bunfig that names the token's environment variable, passed with
- * `--config=<path>`; `--registry` takes precedence over `publishConfig`.
+ * `--config=<path>`, and `publishConfig.registry` is pointed at the target for
+ * the call (Bun ignores `--registry` when the manifest has one) then restored.
  * Nothing is written to `~/.npmrc`.
  *
  * `bun scripts/publish.ts --dry-run` reads both registries and runs
  * `bun publish --dry-run` for what is missing; it publishes and tags nothing.
  */
 
-import { appendFile, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { appendFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { $ } from 'bun';
@@ -61,7 +62,7 @@ const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 export type Registry = { label: string; url: string; tokenEnv: string };
 
 /** Primary, then GitHub Packages (kept for 30 days from 2026-11-14). Both are private. */
-export const REGISTRIES: readonly Registry[] = [
+export const REGISTRIES: readonly [Registry, Registry] = [
 	{
 		label: 'npm.softistx.com',
 		url: 'https://npm.softistx.com',
@@ -172,23 +173,42 @@ export function bunfigFor(registry: Registry): string {
 	);
 }
 
-async function publishTo(
+/**
+ * `bun publish` of one package to one registry. Bun 1.4.4 ignores `--registry`
+ * when the manifest has `publishConfig.registry`, so that field is pointed at
+ * the target while the call runs and restored whatever happens.
+ */
+export async function publishTo(
 	pkg: Pkg,
 	registry: Registry,
 	dryRun: boolean,
 ): Promise<{ ok: boolean; output: string }> {
+	const manifestPath = join(pkg.dir, 'package.json');
+	const original = await readFile(manifestPath, 'utf8');
+	const manifest = JSON.parse(original) as {
+		publishConfig?: Record<string, unknown>;
+	};
 	const dir = await mkdtemp(join(tmpdir(), 'publish-'));
 	try {
 		const config = join(dir, 'bunfig.toml');
-		await writeFile(config, bunfigFor(registry));
-		const args = [`--config=${config}`, `--registry=${registry.url}`];
-		if (dryRun) args.push('--dry-run');
-		const result = await $`bun publish ${args}`.cwd(pkg.dir).quiet().nothrow();
+		await writeFile(config, bunfigFor(registry), { mode: 0o600 });
+		manifest.publishConfig = {
+			...manifest.publishConfig,
+			registry: registry.url,
+		};
+		await writeFile(manifestPath, `${JSON.stringify(manifest, null, '\t')}\n`);
+		const flags = dryRun ? ['--dry-run'] : [];
+		const result =
+			await $`bun publish --config=${config} --registry=${registry.url} ${flags}`
+				.cwd(pkg.dir)
+				.quiet()
+				.nothrow();
 		return {
 			ok: result.exitCode === 0,
 			output: `${result.stdout.toString()}${result.stderr.toString()}`,
 		};
 	} finally {
+		await writeFile(manifestPath, original);
 		await rm(dir, { recursive: true, force: true });
 	}
 }
@@ -230,7 +250,10 @@ async function main(): Promise<void> {
 				);
 			}
 		}
-		if (broken) failed++;
+		if (broken) {
+			failed++;
+			continue;
+		}
 		if (sent === 0 || dryRun) continue;
 		published++;
 

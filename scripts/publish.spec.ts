@@ -85,7 +85,7 @@ describe('inDependencyOrder', () => {
 });
 
 describe('isPublished', () => {
-	const registry = REGISTRIES[0]!;
+	const registry = REGISTRIES[0];
 	const answer = (status: number, body: unknown = {}) =>
 		(async () =>
 			new Response(JSON.stringify(body), {
@@ -108,7 +108,7 @@ describe('isPublished', () => {
 		}
 	}
 
-	test('fails fast when the registry's token is unset', async () => {
+	test('fails fast when the token is unset', async () => {
 		await expect(
 			withToken(undefined, () =>
 				isPublished('@softistx/zod', '1.0.0', registry, answer(200)),
@@ -137,7 +137,9 @@ describe('isPublished', () => {
 	test('a 200 looks the version up', async () => {
 		const doc = { versions: { '1.0.0': {} } };
 		const ask = (v: string) =>
-			withToken('t', () => isPublished('@softistx/zod', v, registry, answer(200, doc)));
+			withToken('t', () =>
+				isPublished('@softistx/zod', v, registry, answer(200, doc)),
+			);
 		expect(await ask('1.0.0')).toBe(true);
 		expect(await ask('1.0.1')).toBe(false);
 	});
@@ -152,9 +154,9 @@ describe('REGISTRIES', () => {
 	});
 
 	test('a bunfig names the token variable and never a value', () => {
-		expect(bunfigFor(REGISTRIES[0]!)).toBe(
+		expect(bunfigFor(REGISTRIES[0])).toBe(
 			'[install.scopes]\n"@softistx" = { url = "https://npm.softistx.com/", token = "$NPM_REGISTRY_PUBLISH_TOKEN" }\n',
 		);
-		expect(bunfigFor(REGISTRIES[1]!)).toContain('token = "$GITHUB_TOKEN"');
+		expect(bunfigFor(REGISTRIES[1])).toContain('token = "$GITHUB_TOKEN"');
 	});
 });

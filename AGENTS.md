@@ -175,8 +175,9 @@ until 2026-12-14): each package goes to npm.softistx.com (the primary,
 each registry on its own (`isPublished`: a 404 means not published, a 401 or
 403 throws) and skips a version already there, so a half-failed run resumes.
 Each `bun publish` gets a temporary bunfig (`--config=<path>`) that names the
-registry's token variable, plus `--registry=<url>`, which beats
-`publishConfig`; no token is written to disk. `bun scripts/publish.ts
+registry's token variable, plus `--registry=<url>`, and `publishConfig.registry`
+is pointed at the target for the call and restored (Bun 1.4.4 ignores
+`--registry` when the manifest has one); no token is written to disk. `bun scripts/publish.ts
 --dry-run` proves it without publishing or tagging. Every package's
 `publishConfig` is `{ "registry": "https://npm.softistx.com", "access":
 "restricted" }`, which `verify:artifacts` checks, and `.changeset/config.json`
@@ -219,7 +220,7 @@ At the end of the 30 days, drop the GitHub Packages entry from `REGISTRIES`.
   serve nxgt-data's servers and packages.
 - `typecheck` adds `typecheck:consumer`.
 - `bunfig.toml`, `scripts/publish.ts`, `scripts/artifacts/manifest.ts`, the
-  workflows and `.github/actions/setup` publish to GitHub Packages under
+  workflows and `.github/actions/setup` publish to npm.softistx.com (and GitHub Packages until 2026-12-14) under
   `@softistx`, private, as nxgt-janus and nxgt-zod do (the move of 2026-11-04).
 - `.github/workflows/deprecate.yml` is nxgt-telemetry's, taken as is, because
   nxgt-data has none. `nxgt-versions.yml` is dropped along with
