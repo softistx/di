@@ -66,7 +66,7 @@ jobs:
       - name: Use the newest peers
         run: bun scripts/newest-peers.ts && rm bun.lock && bun install
         env:
-          GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+          NPM_REGISTRY_TOKEN: ${{ secrets.NPM_REGISTRY_TOKEN }}
       - name: Build packages
         run: bun run build
       - name: Type checking

@@ -5,7 +5,9 @@ Instructions for any coding agent working in `nxgt-di`.
 ## What this repository is
 
 A dependency-injection container for **applications** built on the nxgt
-packages, published to GitHub Packages under `@softistx/*` (private).
+packages, published under `@softistx/*` (private) to the self-hosted registry
+npm.softistx.com, and to GitHub Packages as well until 2026-12-14 (owner,
+2026-11-14, SteveGT96/nxgt-docker#58).
 Applications are its only consumers: no `@nxgt/*` library package depends on it.
 
 `@softistx/di` and `@softistx/di-hono` were `@nxgt/di` and `@nxgt/di-hono`,
@@ -145,7 +147,7 @@ closes it on the next green run.
     package listing itself, a licence other than MIT or no `LICENSE`, a `files`
     entry the tarball holds nothing under, test code shipped, and a scoped
     package whose `publishConfig` is not
-    `{ registry: "https://npm.pkg.github.com", access: "restricted" }`. `siblings.ts` holds the
+    `{ registry: "https://npm.softistx.com", access: "restricted" }`. `siblings.ts` holds the
     sibling-range rule: a sibling range must be exactly the one its
     `workspace:` spec produces beside the sibling's version in the workspace,
     which is what a stale `bun.lock` gets wrong. `@softistx/di-hono`'s `workspace:^`
@@ -164,24 +166,37 @@ closes it on the next green run.
   nxgt-data's; fix a drift in nxgt-data first. Only `install.ts` and
   `verify-artifacts.ts` differ (see below).
 
-## Releases: GitHub Packages, private
+## Releases: npm.softistx.com, private (and GitHub Packages for 30 days)
 
 Changesets: merging to `develop` opens a "Version packages" PR, and merging it
-publishes. `scripts/publish.ts` reads GitHub Packages (`isPublished`: a 404
-means not published, a 401 or 403 throws). Every package's `publishConfig` is
-`{ "registry": "https://npm.pkg.github.com", "access": "restricted" }`, which
-`verify:artifacts` checks, and `.changeset/config.json` says `restricted`. The
-release job has `permissions: packages: write` and publishes with the job's
-`GITHUB_TOKEN`, read through `bunfig.toml` (`[install.scopes] "@softistx"`),
-never a committed `.npmrc`: an unset variable there sends an empty token and a
-401. No npm environment or `NPM_TOKEN`. An install step that reads @softistx
-packages from another repository sets `GITHUB_TOKEN: ${{ secrets.PACKAGES_TOKEN }}`
-(an org secret reaching private repositories); nothing here needs one yet.
-Locally, `export GITHUB_TOKEN=$(gh auth token)`. Workflows run on
+publishes. `scripts/publish.ts` is a **dual publish** (owner, 2026-11-14,
+until 2026-12-14): each package goes to npm.softistx.com (the primary,
+`NPM_REGISTRY_PUBLISH_TOKEN`) and to GitHub Packages (`GITHUB_TOKEN`). It asks
+each registry on its own (`isPublished`: a 404 means not published, a 401 or
+403 throws) and skips a version already there, so a half-failed run resumes.
+Each `bun publish` gets a temporary bunfig (`--config=<path>`) that names the
+registry's token variable, plus `--registry=<url>`, and `publishConfig.registry`
+is pointed at the target for the call and restored (Bun 1.4.4 ignores
+`--registry` when the manifest has one); no token is written to disk. `bun scripts/publish.ts
+--dry-run` proves it without publishing or tagging. Every package's
+`publishConfig` is `{ "registry": "https://npm.softistx.com", "access":
+"restricted" }`, which `verify:artifacts` checks, and `.changeset/config.json`
+says `restricted`.
+
+Installing `@softistx/*` reads `bunfig.toml` (`[install.scopes] "@softistx"`)
+with `$NPM_REGISTRY_TOKEN` (org secret `NPM_REGISTRY_TOKEN`; locally from
+`~/.zshenv`), never a committed `.npmrc`: an unset variable there sends an
+empty token and a 401. `bun.lock` must hold no `npm.pkg.github.com` entry
+(`grep -c npm.pkg.github.com bun.lock` is 0). The release job has
+`permissions: packages: write` and the org secrets above; no npm environment
+or `NPM_TOKEN`. Locally, `export GITHUB_TOKEN=$(gh auth token)` for the GitHub
+Packages half. Workflows run on
 `${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}` and set up Node 24.
 
-After a publish, check `gh api /orgs/softistx/packages/npm/di -q .visibility`
-(and `di-hono`) answers `private`.
+After a publish, check each version on both registries
+(`npm view @softistx/di@<v> --registry https://npm.softistx.com`, and
+`gh api /orgs/softistx/packages/npm/di -q .visibility` answers `private`).
+At the end of the 30 days, drop the GitHub Packages entry from `REGISTRIES`.
 
 ## Declared divergences from nxgt-data
 
@@ -205,7 +220,7 @@ After a publish, check `gh api /orgs/softistx/packages/npm/di -q .visibility`
   serve nxgt-data's servers and packages.
 - `typecheck` adds `typecheck:consumer`.
 - `bunfig.toml`, `scripts/publish.ts`, `scripts/artifacts/manifest.ts`, the
-  workflows and `.github/actions/setup` publish to GitHub Packages under
+  workflows and `.github/actions/setup` publish to npm.softistx.com (and GitHub Packages until 2026-12-14) under
   `@softistx`, private, as nxgt-janus and nxgt-zod do (the move of 2026-11-04).
 - `.github/workflows/deprecate.yml` is nxgt-telemetry's, taken as is, because
   nxgt-data has none. `nxgt-versions.yml` is dropped along with
