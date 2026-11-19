@@ -1,5 +1,13 @@
 # @softistx/di-hono
 
+## 0.2.1
+
+### Patch Changes
+
+- [#23](https://github.com/softistx/nxgt-di/pull/23) [`ac0fbad`](https://github.com/softistx/nxgt-di/commit/ac0fbad45c430cc2e3d7f7908a9ee1f8f66e2046) Thanks [@SteveGT96](https://github.com/SteveGT96)! - The packages are now public on npmjs: install them with a plain `bun add @softistx/di` (and `@softistx/di-hono`), with no registry mapping, `bunfig.toml` or token. A registry that proxies npmjs keeps working. No dependency range moved: `@softistx/di-hono` still peers `@softistx/di`, `hono` and `typescript` as before.
+- Updated dependencies [[`ac0fbad`](https://github.com/softistx/nxgt-di/commit/ac0fbad45c430cc2e3d7f7908a9ee1f8f66e2046)]:
+  - @softistx/di@0.3.1
+
 ## 0.2.0
 
 ### Minor Changes
