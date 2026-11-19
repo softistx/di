@@ -8,14 +8,7 @@ compile.
 
 ## Install
 
-The package is private, on npm.softistx.com (also on GitHub Packages for 30 days
-from 2026-11-14). Map the scope in `bunfig.toml` and export the read token as
-`NPM_REGISTRY_TOKEN`:
-
-```toml
-[install.scopes]
-"@softistx" = { url = "https://npm.softistx.com/", token = "$NPM_REGISTRY_TOKEN" }
-```
+Public on npmjs; a registry that proxies npmjs keeps working.
 
 ```sh
 bun add @softistx/di-hono @softistx/di hono typescript

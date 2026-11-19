@@ -65,8 +65,6 @@ jobs:
           save-cache: 'false'
       - name: Use the newest peers
         run: bun scripts/newest-peers.ts && rm bun.lock && bun install
-        env:
-          NPM_REGISTRY_TOKEN: ${{ secrets.NPM_REGISTRY_TOKEN }}
       - name: Build packages
         run: bun run build
       - name: Type checking
