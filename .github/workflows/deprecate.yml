@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       versions:
-        description: 'Exact versions, space-separated: @nxgt/<name>@<x.y.z>'
+        description: 'Exact versions, space-separated: @nxgt/<name> or @softistx/<name>@<x.y.z>'
         required: true
         type: string
       message:
@@ -46,8 +46,8 @@ jobs:
           for spec in $VERSIONS; do
             # Exact versions in this scope only: a range here would deprecate
             # every version it matches.
-            if ! [[ "$spec" =~ ^@nxgt/[a-z0-9-]+@[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-              echo "::error::$spec is not @nxgt/<name>@<x.y.z>"
+            if ! [[ "$spec" =~ ^@(nxgt|softistx)/[a-z0-9-]+@[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::$spec is not @nxgt/<name>@<x.y.z> or @softistx/<name>@<x.y.z>"
               exit 1
             fi
           done

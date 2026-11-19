@@ -1,6 +1,6 @@
 # @softistx/di-hono
 
-A [Hono](https://hono.dev) middleware for [`@softistx/di`](../di):
+A [Hono](https://hono.dev) middleware for [`@softistx/di`](https://www.npmjs.com/package/@softistx/di):
 each request gets its own Scope, created only if the request uses it and
 disposed of when the request ends. Routes get the values they need as plain,
 typed `c.var` entries, and a Token the Container does not provide fails to
@@ -8,14 +8,7 @@ compile.
 
 ## Install
 
-The package is private, on npm.softistx.com (also on GitHub Packages for 30 days
-from 2026-11-14). Map the scope in `bunfig.toml` and export the read token as
-`NPM_REGISTRY_TOKEN`:
-
-```toml
-[install.scopes]
-"@softistx" = { url = "https://npm.softistx.com/", token = "$NPM_REGISTRY_TOKEN" }
-```
+Public on npmjs; a registry that proxies npmjs keeps working.
 
 ```sh
 bun add @softistx/di-hono @softistx/di hono typescript

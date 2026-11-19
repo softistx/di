@@ -5,15 +5,14 @@ Instructions for any coding agent working in `nxgt-di`.
 ## What this repository is
 
 A dependency-injection container for **applications** built on the nxgt
-packages, published under `@softistx/*` (private) to the self-hosted registry
-npm.softistx.com, and to GitHub Packages as well until 2026-12-14 (owner,
-2026-11-14, SteveGT96/nxgt-docker#58).
+packages, published under `@softistx/*`, public on npmjs and nowhere else (owner,
+2026-11-19).
 Applications are its only consumers: no `@nxgt/*` library package depends on it.
 
 `@softistx/di` and `@softistx/di-hono` were `@nxgt/di` and `@nxgt/di-hono`,
-public on npm. On 2026-11-04 the owner approved moving them to GitHub Packages
-under `@softistx`, private; the old names on npm are deprecated and get no new
-release.
+public on npm. On 2026-11-04 they moved to `@softistx`; the old names on npm
+are deprecated and get no new release. The `@softistx` names have never been on
+npmjs: their first public publish comes from `publish.yml`.
 
 | package | what it is |
 | --- | --- |
@@ -147,7 +146,7 @@ closes it on the next green run.
     package listing itself, a licence other than MIT or no `LICENSE`, a `files`
     entry the tarball holds nothing under, test code shipped, and a scoped
     package whose `publishConfig` is not
-    `{ registry: "https://npm.softistx.com", access: "restricted" }`. `siblings.ts` holds the
+    `{ registry: "https://registry.npmjs.org", access: "public" }`. `siblings.ts` holds the
     sibling-range rule: a sibling range must be exactly the one its
     `workspace:` spec produces beside the sibling's version in the workspace,
     which is what a stale `bun.lock` gets wrong. `@softistx/di-hono`'s `workspace:^`
@@ -166,37 +165,55 @@ closes it on the next green run.
   nxgt-data's; fix a drift in nxgt-data first. Only `install.ts` and
   `verify-artifacts.ts` differ (see below).
 
-## Releases: npm.softistx.com, private (and GitHub Packages for 30 days)
+## Releases: public on npmjs, through `publish.yml`
 
-Changesets: merging to `develop` opens a "Version packages" PR, and merging it
-publishes. `scripts/publish.ts` is a **dual publish** (owner, 2026-11-14,
-until 2026-12-14): each package goes to npm.softistx.com (the primary,
-`NPM_REGISTRY_PUBLISH_TOKEN`) and to GitHub Packages (`GITHUB_TOKEN`). It asks
-each registry on its own (`isPublished`: a 404 means not published, a 401 or
-403 throws) and skips a version already there, so a half-failed run resumes.
-Each `bun publish` gets a temporary bunfig (`--config=<path>`) that names the
-registry's token variable, plus `--registry=<url>`, and `publishConfig.registry`
-is pointed at the target for the call and restored (Bun 1.4.4 ignores
-`--registry` when the manifest has one); no token is written to disk. `bun scripts/publish.ts
---dry-run` proves it without publishing or tagging. Every package's
-`publishConfig` is `{ "registry": "https://npm.softistx.com", "access":
-"restricted" }`, which `verify:artifacts` checks, and `.changeset/config.json`
-says `restricted`.
+- **Every package is public on npmjs and nowhere else** (owner, 2026-11-19):
+  `publishConfig` is `{ "registry": "https://registry.npmjs.org", "access":
+  "public" }`, held by `verify:artifacts` (`accessProblems`), and
+  `.changeset/config.json` says `public`. Never published to npm.softistx.com
+  or GitHub Packages, and never to two registries (dual publishing once gave
+  one version different bytes per registry). There is no `bunfig.toml` and no
+  `.npmrc`: dependencies install from npmjs, and there is no token on the
+  laptop, so publishing is for CI. A registry that proxies npmjs keeps working
+  for consumers.
+- **`publish.yml` is the one workflow that publishes**, with the org secret
+  `NPM_TOKEN` (no `environment`, no repository secret), on `push: tags` (`v*`,
+  `**@*`), `release: published` and `workflow_dispatch`, with concurrency group
+  `publish-<sha>`. It refuses a commit that is not an ancestor of `develop`,
+  builds, runs `verify:artifacts`, then `scripts/publish.ts`. Its
+  `save-cache: 'false'` on every `setup` use stops the cache post-save from
+  hanging. `release.yml` only opens the Version PR (`chore: version
+  packages`); merging it publishes nothing. A release: merge the Version PR,
+  then from an up-to-date `develop` run `bunx changeset tag && git push
+  --follow-tags` (or `gh release create <pkg>@<ver> --verify-tag`); a tag
+  pushed by `GITHUB_TOKEN` triggers nothing. Push the tags in small groups
+  (GitHub fires nothing when more than 3 tags are pushed at once). Its
+  `close-issues` job closes the issues the published versions fixed.
+- **`bun publish`, not `changeset publish`.** `scripts/publish.ts` (with
+  `scripts/publish/*`) packs each package once, publishes that tarball in
+  dependency order, and skips a version already on npmjs (`isPublished`: a 404
+  means not published, any other failure throws). An E409 "previously staged"
+  counts as published. After a publish the tarball's sha512 is compared with
+  npmjs's `dist.integrity` (a difference warns). Each publish gets a throwaway
+  bunfig that reads `$NPM_TOKEN`; nothing is written to `~/.npmrc`.
+  `PUBLISH_DRY_RUN=1` adds `--dry-run`. It writes `published` and
+  `published-packages` to `$GITHUB_OUTPUT`. After a first publish, check each
+  version with `npm view <name> version --registry https://registry.npmjs.org`.
+  Before a package's first public publish, `npm pack --dry-run` must show no
+  secret, no private app name and no licensed asset.
+- Workflows run on `${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}`
+  and set up Node 24.
 
-Installing `@softistx/*` reads `bunfig.toml` (`[install.scopes] "@softistx"`)
-with `$NPM_REGISTRY_TOKEN` (org secret `NPM_REGISTRY_TOKEN`; locally from
-`~/.zshenv`), never a committed `.npmrc`: an unset variable there sends an
-empty token and a 401. `bun.lock` must hold no `npm.pkg.github.com` entry
-(`grep -c npm.pkg.github.com bun.lock` is 0). The release job has
-`permissions: packages: write` and the org secrets above; no npm environment
-or `NPM_TOKEN`. Locally, `export GITHUB_TOKEN=$(gh auth token)` for the GitHub
-Packages half. Workflows run on
-`${{ fromJSON(vars.CI_RUNNER_LIBS || '"ubuntu-latest"') }}` and set up Node 24.
+`scripts/publish.ts`, `scripts/publish/*` and `.github/workflows/publish.yml`
+are copies of nxgt-core's (see "Copied from elsewhere"). Local differences:
+none (`cmp` against nxgt-core's).
 
-After a publish, check each version on both registries
-(`npm view @softistx/di@<v> --registry https://npm.softistx.com`, and
-`gh api /orgs/softistx/packages/npm/di -q .visibility` answers `private`).
-At the end of the 30 days, drop the GitHub Packages entry from `REGISTRIES`.
+### Copied from elsewhere
+
+| Files | Canonical source | Notes |
+| --- | --- | --- |
+| `scripts/publish.ts`, `scripts/publish/*` (specs included) and `.github/workflows/publish.yml` | nxgt-core's copy is canonical (the nxgt-http and nxgt-mail copies drift from it in comments, and nxgt-mail also has a docs-pinning step) | Copies, no local difference; change nxgt-core's first, then every copy. |
+| `scripts/close-released-issues.ts`, `-lib.ts`, `-git.ts` and `.spec.ts` | `plugins/nxgt-issues/scripts/release/` in the plugins repository; nxgt-core holds the same | Byte-for-byte copies (no copy spec: the plugin is not in this repository; compare by hand with `cmp` against nxgt-core's). Run by the `close-issues` job of `publish.yml` after a publish. |
 
 ## Declared divergences from nxgt-data
 
@@ -219,11 +236,9 @@ At the end of the 30 days, drop the GitHub Packages entry from `REGISTRIES`.
 - No `check-nxgt-versions`, `meilisearch`, `redis` or `seaweedfs` scripts: they
   serve nxgt-data's servers and packages.
 - `typecheck` adds `typecheck:consumer`.
-- `bunfig.toml`, `scripts/publish.ts`, `scripts/artifacts/manifest.ts`, the
-  workflows and `.github/actions/setup` publish to npm.softistx.com (and GitHub Packages until 2026-12-14) under
-  `@softistx`, private, as nxgt-janus and nxgt-zod do (the move of 2026-11-04).
-- `.github/workflows/deprecate.yml` is nxgt-telemetry's, taken as is, because
-  nxgt-data has none. `nxgt-versions.yml` is dropped along with
+- `.github/workflows/deprecate.yml` is nxgt-telemetry's, with its name regex
+  widened to `@(nxgt|softistx)/` so that the `@softistx` packages can be
+  deprecated too (nxgt-data has none). `nxgt-versions.yml` is dropped along with
   `check-nxgt-versions`. The CI timeout is 15 minutes, against nxgt-data's 25,
   since there are no services to start.
 - The artifact probe and the verify temp folder are named `nxgt-di-*`

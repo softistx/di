@@ -38,11 +38,11 @@ import { type Tarball, tarballProblems } from './tarball';
  *     publish without a word.
  *   - **test code**: a `*.spec.*`, a `*.test.*`, a snapshot, or a
  *     `<subject>.fixtures.*` file.
- *   - a **package not published privately to npm.softistx.com**: its
- *     `publishConfig` must name `https://npm.softistx.com` and
- *     `access: "restricted"`. `bun publish` reads the manifest, not the
- *     changeset config's `access`, and a package left on npmjs's defaults
- *     would be published where these packages must never go.
+ *   - a **package that is not public on npmjs** (owner, 2026-11-19): its
+ *     `publishConfig` must be `{ registry: "https://registry.npmjs.org",
+ *     access: "public" }`, and it must not be `private: true`. `bun publish`
+ *     reads the manifest, not the changeset config's `access`, and a package
+ *     left on npmjs's defaults would be published restricted.
  */
 export async function manifestProblems(
 	tarballs: readonly Tarball[],
@@ -78,17 +78,28 @@ export async function manifestProblems(
 	return problems;
 }
 
-/** A package whose `publishConfig` does not send it, restricted, to npm.softistx.com. */
+/**
+ * A package that is not public on npmjs: every `@softistx/*` package is
+ * published there, public, and nowhere else. No `restricted` access, no other
+ * registry, no `private: true`.
+ */
 export function accessProblems(manifest: Record<string, unknown>): string[] {
 	const name = manifest.name as string;
 	const config = manifest.publishConfig as Record<string, unknown> | undefined;
-	return config?.registry === 'https://npm.softistx.com' &&
-		config.access === 'restricted'
-		? []
-		: [
-				`${name}: publishConfig must be { registry: "https://npm.softistx.com", access: "restricted" }; ` +
-					'these packages are private',
-			];
+	const problems: string[] = [];
+	if (
+		config?.registry !== 'https://registry.npmjs.org' ||
+		config.access !== 'public'
+	) {
+		problems.push(
+			`${name}: publishConfig must be { registry: "https://registry.npmjs.org", access: "public" }; ` +
+				'every package is public on npmjs',
+		);
+	}
+	if (manifest.private === true) {
+		problems.push(`${name}: is private: true but is published to npmjs`);
+	}
+	return problems;
 }
 
 /**
