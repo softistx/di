@@ -6,6 +6,7 @@ with typed Tokens: a missing or captive dependency fails to compile.
 | Package | |
 | --- | --- |
 | [`@softistx/di`](packages/di) | the container: Tokens, Providers, lifetimes, Scopes, disposal. No dependency |
+| [`@softistx/di-hono`](packages/di-hono) | a Hono middleware: a lazy Scope per request, disposed when the request ends, and typed values on `c.var` |
 
 The vocabulary is in [CONTEXT.md](CONTEXT.md); the decisions behind it are in
 [docs/adr/](docs/adr).

@@ -206,15 +206,13 @@ closes it on the next green run.
 
 `scripts/publish.ts`, `scripts/publish/*` and `.github/workflows/publish.yml`
 are copies of nxgt-core's (see "Copied from elsewhere"). Local differences:
-none, except that `.github/workflows/publish.yml` is byte for byte nxgt-core's
-and `scripts/publish/tarball.spec.ts` carries no `biome-ignore` (see the
-`biome.json` override below).
+none (`cmp` against nxgt-core's).
 
 ### Copied from elsewhere
 
 | Files | Canonical source | Notes |
 | --- | --- | --- |
-| `scripts/publish.ts`, `scripts/publish/*` (specs included) and `.github/workflows/publish.yml` | nxgt-core; nxgt-http and nxgt-mail hold the same (nxgt-mail adds `docs.ts`) | Copies, no local difference; change nxgt-core's first, then every copy. |
+| `scripts/publish.ts`, `scripts/publish/*` (specs included) and `.github/workflows/publish.yml` | nxgt-core's copy is canonical (the nxgt-http and nxgt-mail copies drift from it in comments, and nxgt-mail also has a docs-pinning step) | Copies, no local difference; change nxgt-core's first, then every copy. |
 | `scripts/close-released-issues.ts`, `-lib.ts`, `-git.ts` and `.spec.ts` | `plugins/nxgt-issues/scripts/release/` in the plugins repository; nxgt-core holds the same | Byte-for-byte copies (no copy spec: the plugin is not in this repository; compare by hand with `cmp` against nxgt-core's). Run by the `close-issues` job of `publish.yml` after a publish. |
 
 ## Declared divergences from nxgt-data
@@ -238,11 +236,9 @@ and `scripts/publish/tarball.spec.ts` carries no `biome-ignore` (see the
 - No `check-nxgt-versions`, `meilisearch`, `redis` or `seaweedfs` scripts: they
   serve nxgt-data's servers and packages.
 - `typecheck` adds `typecheck:consumer`.
-- `scripts/artifacts/manifest.ts` (`accessProblems`) and its spec follow
-  nxgt-http's npmjs-only rule (`publishConfig` exactly npmjs and public, and
-  no `private: true`); the rest of `manifest.ts` is still nxgt-data's.
-- `.github/workflows/deprecate.yml` is nxgt-telemetry's, taken as is, because
-  nxgt-data has none. `nxgt-versions.yml` is dropped along with
+- `.github/workflows/deprecate.yml` is nxgt-telemetry's, with its name regex
+  widened to `@(nxgt|softistx)/` so that the `@softistx` packages can be
+  deprecated too (nxgt-data has none). `nxgt-versions.yml` is dropped along with
   `check-nxgt-versions`. The CI timeout is 15 minutes, against nxgt-data's 25,
   since there are no services to start.
 - The artifact probe and the verify temp folder are named `nxgt-di-*`

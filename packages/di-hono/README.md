@@ -1,6 +1,6 @@
 # @softistx/di-hono
 
-A [Hono](https://hono.dev) middleware for [`@softistx/di`](../di):
+A [Hono](https://hono.dev) middleware for [`@softistx/di`](https://www.npmjs.com/package/@softistx/di):
 each request gets its own Scope, created only if the request uses it and
 disposed of when the request ends. Routes get the values they need as plain,
 typed `c.var` entries, and a Token the Container does not provide fails to

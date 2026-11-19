@@ -36,7 +36,6 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
       - name: Open the Version PR
-        id: changesets
         uses: changesets/action@v2
         with:
           version-script: bun run changeset:version

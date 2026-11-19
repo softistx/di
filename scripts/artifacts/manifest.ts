@@ -38,10 +38,11 @@ import { type Tarball, tarballProblems } from './tarball';
  *     publish without a word.
  *   - **test code**: a `*.spec.*`, a `*.test.*`, a snapshot, or a
  *     `<subject>.fixtures.*` file.
- *   - a **package whose `publishConfig` is not exactly
- *     `{ registry: "https://registry.npmjs.org", access: "public" }`**
- *     (owner, 2026-11-19). `bun publish` reads the manifest, not the changeset
- *     config's `access`: every package is public on npmjs and nowhere else.
+ *   - a **package that is not public on npmjs** (owner, 2026-11-19): its
+ *     `publishConfig` must be `{ registry: "https://registry.npmjs.org",
+ *     access: "public" }`, and it must not be `private: true`. `bun publish`
+ *     reads the manifest, not the changeset config's `access`, and a package
+ *     left on npmjs's defaults would be published restricted.
  */
 export async function manifestProblems(
 	tarballs: readonly Tarball[],
@@ -77,7 +78,11 @@ export async function manifestProblems(
 	return problems;
 }
 
-/** A package whose `publishConfig` does not send it, public, to npmjs. */
+/**
+ * A package that is not public on npmjs: every `@softistx/*` package is
+ * published there, public, and nowhere else. No `restricted` access, no other
+ * registry, no `private: true`.
+ */
 export function accessProblems(manifest: Record<string, unknown>): string[] {
 	const name = manifest.name as string;
 	const config = manifest.publishConfig as Record<string, unknown> | undefined;
