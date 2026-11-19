@@ -11,8 +11,8 @@ Applications are its only consumers: no `@nxgt/*` library package depends on it.
 
 `@softistx/di` and `@softistx/di-hono` were `@nxgt/di` and `@nxgt/di-hono`,
 public on npm. On 2026-11-04 they moved to `@softistx`; the old names on npm
-are deprecated and get no new release. The `@softistx` names have never been on
-npmjs: their first public publish comes from `publish.yml`.
+are deprecated and get no new release. The `@softistx` names are public on
+npmjs since their first `publish.yml` release.
 
 | package | what it is |
 | --- | --- |
@@ -195,7 +195,9 @@ closes it on the next green run.
   counts as published. After a publish the tarball's sha512 is compared with
   npmjs's `dist.integrity` (a difference warns). Each publish gets a throwaway
   bunfig that reads `$NPM_TOKEN`; nothing is written to `~/.npmrc`.
-  `PUBLISH_DRY_RUN=1` adds `--dry-run`. It writes `published` and
+  `PUBLISH_DRY_RUN=1` adds `--dry-run`: a dry run needs no token (it reads
+  npmjs anonymously), makes no git tag and writes no `$GITHUB_OUTPUT`; a real
+  run fails fast without `$NPM_TOKEN`. A real run writes `published` and
   `published-packages` to `$GITHUB_OUTPUT`. After a first publish, check each
   version with `npm view <name> version --registry https://registry.npmjs.org`.
   Before a package's first public publish, `npm pack --dry-run` must show no
