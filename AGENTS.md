@@ -125,9 +125,8 @@ closes it on the next green run.
 - **Imports carry no extension** (`'./token'`, never `'./token.js'`), and
   consumers resolve as a bundler does. A failure only under `nodenext` is not a
   bug.
-- **A new package starts `"private": true`.** Removing it is a deliberate commit of
-  its own, made when the package's first release is ready, never as a side effect.
-  `@softistx/di` was released that way for 0.1.0, and `@softistx/di-hono` for its own 0.1.0.
+- **A package is public from its first commit: never `"private": true`;
+  `accessProblems` refuses it.**
 - **The skeleton is nxgt-data's.** The shared root files are byte-for-byte
   copies; fix a drift in nxgt-data first. The `diff` loop is in the
   `nxgt-monorepo:lay-out-a-library-monorepo` skill.
@@ -205,14 +204,14 @@ closes it on the next green run.
   and set up Node 24.
 
 `scripts/publish.ts`, `scripts/publish/*` and `.github/workflows/publish.yml`
-are copies of nxgt-core's (see "Copied from elsewhere"). Local differences:
-none (`cmp` against nxgt-core's).
+are verbatim copies of nxgt-core's, which is canonical (see "Copied from elsewhere").
+Local differences: none (`cmp` against nxgt-core's).
 
 ### Copied from elsewhere
 
 | Files | Canonical source | Notes |
 | --- | --- | --- |
-| `scripts/publish.ts`, `scripts/publish/*` (specs included) and `.github/workflows/publish.yml` | nxgt-core's copy is canonical (the nxgt-http and nxgt-mail copies drift from it in comments, and nxgt-mail also has a docs-pinning step) | Copies, no local difference; change nxgt-core's first, then every copy. |
+| `scripts/publish.ts`, `scripts/publish/*` (specs included) and `.github/workflows/publish.yml` | nxgt-core's copy is canonical (the nxgt-http and nxgt-mail copies drift from it in comments, and nxgt-mail also has a docs-pinning step) | Verbatim copies, no local difference (last re-copied from nxgt-core abb0ef3); change nxgt-core's first, then every copy. `close-released-issues-copy.spec.ts` is not copied: it reads nxgt-core's `plugins/` folder. |
 | `scripts/close-released-issues.ts`, `-lib.ts`, `-git.ts` and `.spec.ts` | `plugins/nxgt-issues/scripts/release/` in the plugins repository; nxgt-core holds the same | Byte-for-byte copies (no copy spec: the plugin is not in this repository; compare by hand with `cmp` against nxgt-core's). Run by the `close-issues` job of `publish.yml` after a publish. |
 
 ## Declared divergences from nxgt-data
