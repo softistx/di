@@ -20,6 +20,10 @@ concurrency:
   group: nightly
   cancel-in-progress: false
 
+# Reads @softistx from npmjs (bunfig.toml), softistx/plugins#233.
+env:
+  NPM_SOFTISTX_READ_TOKEN: ${{ secrets.NPM_TOKEN }}
+
 jobs:
   # The lockfile's toolchain: the exact versions each package pins as a
   # devDependency, the oldest end of each peer range. It is the only job that
