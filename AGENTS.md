@@ -207,13 +207,21 @@ closes it on the next green run.
 
 `scripts/publish.ts`, `scripts/publish/*` and `.github/workflows/publish.yml`
 are verbatim copies of nxgt-core's, which is canonical (see "Copied from elsewhere").
-Local differences: none (`cmp` against nxgt-core's).
+Local differences: none (`cmp` against nxgt-core's), except the retry
+described in the next paragraph and in the "Copied from elsewhere" table.
+
+A transient npmjs failure ("Failed to save packument", a 5xx or 429 status, a
+dropped or refused connection) is retried: 3 attempts in all, waits of 10 s
+and 30 s (`scripts/publish/retry.ts`). The registry is asked again before each
+retry and once after the last attempt, so a publish that landed counts as
+published. A 401, 403, 404 or 409 is never retried.
 
 ### Copied from elsewhere
 
 | Files | Canonical source | Notes |
 | --- | --- | --- |
-| `scripts/publish.ts`, `scripts/publish/*` (specs included) and `.github/workflows/publish.yml` | nxgt-core's copy is canonical (the nxgt-http and nxgt-mail copies drift from it in comments, and nxgt-mail also has a docs-pinning step) | Verbatim copies, no local difference (last re-copied from nxgt-core abb0ef3); change nxgt-core's first, then every copy. `close-released-issues-copy.spec.ts` is not copied: it reads nxgt-core's `plugins/` folder. |
+| `scripts/publish.ts`, `scripts/publish/*` (specs included) and `.github/workflows/publish.yml` | nxgt-core's copy is canonical (the nxgt-http and nxgt-mail copies drift from it in comments, and nxgt-mail also has a docs-pinning step) | Verbatim copies, no local difference except the retry (row below; last re-copied from nxgt-core abb0ef3); change nxgt-core's first, then every copy. `close-released-issues-copy.spec.ts` is not copied: it reads nxgt-core's `plugins/` folder. |
+| `scripts/publish/retry.ts` and `retry.spec.ts` | nxgt-data's copy (softistx/nxgt-data#461; also nxgt-janus#1032, nxgt-core#461, nxgt-http#209) | Byte copies: the retry of a transient npmjs failure, not shared since each repository releases on its own; a fix to one belongs in the others. `package.ts` wires it in (`Deps.sleep`); that file, `package.spec.ts` and `package.retry.spec.ts` follow nxgt-core's. |
 | `scripts/close-released-issues.ts`, `-lib.ts`, `-git.ts` and `.spec.ts` | `plugins/nxgt-issues/scripts/release/` in the plugins repository; nxgt-core holds the same | Byte-for-byte copies (no copy spec: the plugin is not in this repository; compare by hand with `cmp` against nxgt-core's). Run by the `close-issues` job of `publish.yml` after a publish. |
 
 ## Declared divergences from nxgt-data
