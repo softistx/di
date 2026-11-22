@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for any coding agent working in `nxgt-di`.
+Instructions for any coding agent working in `di`.
 
 ## What this repository is
 

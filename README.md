@@ -1,4 +1,4 @@
-# nxgt-di
+# di
 
 A dependency-injection container for applications built on the nxgt packages,
 with typed Tokens: a missing or captive dependency fails to compile.

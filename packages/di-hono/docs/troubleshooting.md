@@ -4,7 +4,7 @@ One entry for each error you can hit, headed by the message you will search
 for. Runtime errors carry a stable `code`, so match on the `code` or the class,
 never on the message. The errors of `@softistx/di` itself, such as
 `Token 'db' is not provided` on `c.var.scope.resolve`, are in
-[its troubleshooting page](https://github.com/softistx/nxgt-di/blob/develop/packages/di/docs/troubleshooting.md).
+[its troubleshooting page](https://github.com/softistx/di/blob/develop/packages/di/docs/troubleshooting.md).
 
 ## Compile errors
 

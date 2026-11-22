@@ -29,7 +29,7 @@
 	],
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/softistx/nxgt-di.git",
+		"url": "git+https://github.com/softistx/di.git",
 		"directory": "packages/di"
 	},
 	"publishConfig": {
