@@ -1,4 +1,4 @@
-# nxgt-di
+# di
 
 A dependency-injection container for applications built on the nxgt packages.
 Applications are its only consumers: no `@nxgt/*` package depends on it.

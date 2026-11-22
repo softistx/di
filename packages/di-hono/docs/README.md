@@ -15,4 +15,4 @@
 | [Roadmap](roadmap.md) | you want to know what is coming, and what is not |
 
 The Container, Tokens, lifetimes and Slots themselves are
-[`@softistx/di`'s documentation](https://github.com/softistx/nxgt-di/tree/develop/packages/di/docs).
+[`@softistx/di`'s documentation](https://github.com/softistx/di/tree/develop/packages/di/docs).
