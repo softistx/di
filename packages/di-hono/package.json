@@ -1,6 +1,6 @@
 {
 	"name": "@softistx/di-hono",
-	"version": "0.2.1",
+	"version": "0.2.2",
 	"description": "A Hono middleware for @softistx/di: a lazy Scope per request, disposed when the request ends, and typed values on c.var",
 	"license": "MIT",
 	"type": "module",

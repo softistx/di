@@ -1,5 +1,11 @@
 # @softistx/di
 
+## 0.3.2
+
+### Patch Changes
+
+- [#39](https://github.com/softistx/di/pull/39) [`735bd07`](https://github.com/softistx/di/commit/735bd07f4285c2389d5efeb37ac53d40bd2e1bd9) Thanks [@SteveGT96](https://github.com/SteveGT96)! - publish publicly on npmjs
+
 ## 0.3.1
 
 ### Patch Changes
