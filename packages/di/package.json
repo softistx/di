@@ -1,6 +1,6 @@
 {
 	"name": "@softistx/di",
-	"version": "0.3.1",
+	"version": "0.3.2",
 	"description": "Wire an application's services with typed Tokens: a missing or captive dependency fails to compile",
 	"license": "MIT",
 	"type": "module",
