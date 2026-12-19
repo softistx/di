@@ -18,8 +18,7 @@ export type Bound = 'singleton' | 'scoped';
  * holding `undefined` holds `singleton` too.
  */
 export type Effective<L extends Lifetime | undefined> =
-	| Exclude<L, undefined>
-	| (undefined extends L ? 'singleton' : never);
+	Exclude<L, undefined> | (undefined extends L ? 'singleton' : never);
 
 /**
  * What an entry counts as for the captive check: `singleton` only when it is
