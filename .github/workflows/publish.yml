@@ -13,7 +13,7 @@ name: Publish
 # when more than 3 tags are pushed at once. Only a commit on develop publishes.
 # CI never tags. Several tags of one commit share the sha concurrency group.
 # scripts/publish.ts skips a version already on npmjs, so a rerun does nothing
-# (E409 "previously staged" counts as published).
+# (E409 "previously staged" and 403 "previously published" count as published).
 on:
   push:
     tags: ["v*", "**@*"]
@@ -46,7 +46,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       # Only a commit already on develop publishes: a tag on a feature branch
@@ -89,7 +89,7 @@ jobs:
       issues: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Setup

@@ -35,7 +35,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # `changeset status --since=origin/develop` needs the base branch.
           fetch-depth: 0
@@ -45,6 +45,11 @@ jobs:
       # version, the one biome.json's $schema names, and never `latest`.
       - name: Lint code
         run: bunx biome ci
+      # A floating promise, above all an `expect(...).rejects` nobody awaits:
+      # the test passes whatever happens. The compile-only files of
+      # `test/types/` are left out.
+      - name: Lint for floating promises
+        run: bun run lint:promises
       # Build FIRST. Every package's `exports` points at `./dist/*`, so on a
       # clean checkout a package that imports a sibling resolves it to nothing
       # and typecheck reports phantom TS2307s. `bun run build` goes through

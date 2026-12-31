@@ -83,8 +83,9 @@ green.
 ```sh
 bun install
 bunx biome ci
+bun run lint:promises    # no un-awaited promise, above all an assertion
 bun run build            # before typecheck: every `exports` points at dist/
-bun run typecheck        # packages, scripts, and test/consumer
+bun run typecheck        # packages, scripts, and test/consumer, with bun check
 bun run test
 bun run verify:artifacts # packs, installs and imports every declared subpath
 bun run changeset:status # on a branch cut from develop
@@ -93,7 +94,7 @@ bun run changeset:status # on a branch cut from develop
 CI runs the same, in this order, with no service container.
 
 CI stays light (owner, 2026-11-05). `ci.yml` is one job on pull requests only:
-Biome, build, typecheck, tests, `verify:artifacts` and the changeset check.
+Biome, `lint:promises`, build, typecheck, tests, `verify:artifacts` and the changeset check.
 There are two packages and `di-hono` peers `di`, so a change to either is the
 whole workspace: no affected selection (`scripts/affected.ts`), the job runs
 everything. `nightly.yml` (07:23 UTC on `develop`, and `workflow_dispatch`)
@@ -122,9 +123,16 @@ closes it on the next green run.
   tests import `@softistx/di` through the workspace link, whose `exports` point at
   `dist/`. After changing `packages/di/src`, run `bun run build` before testing
   `di-hono`, or it tests the previous build.
-- **Imports carry no extension** (`'./token'`, never `'./token.js'`), and
-  consumers resolve as a bundler does. A failure only under `nodenext` is not a
-  bug.
+- **Source imports carry no extension** (`'./token'`, never `'./token.js'`).
+  Consumers may resolve as a bundler does or under `nodenext`: `build.ts` emits
+  the declarations with `Bun.build({ dts: true })`, which adds the `.js` Node
+  needs, fails on a relative specifier left without one, and removes the
+  `.aot.ts` files `dts` writes beside the JavaScript. No declaration maps ship,
+  and there is no `tsconfig.build.json`: what ships is what the entry points
+  reach.
+- **`typecheck` is `bun check --no-script`** (the root `check` script is Biome
+  and would shadow the built-in). `typescript` stays a devDependency for
+  editors, `tsconfig` and the artifact checks that run `tsc` as a consumer does.
 - **A package is public from its first commit: never `"private": true`;
   `accessProblems` refuses it.**
 - **The skeleton is nxgt-data's.** The shared root files are byte-for-byte
@@ -139,11 +147,11 @@ closes it on the next green run.
   `manifest.ts` its dependency fields, `registry.ts` asks npmjs, then `stale.ts`,
   `install.ts`, `load.ts`, `classes.ts`, `imports.ts` (which `declarations.ts`
   serves), `types.ts` (with `resolve-types.ts`), `load.ts` again for the bins,
-  and `emit.ts`.
+  `emit.ts` and `consumer.ts`.
   - `manifest.ts` rejects a `link:`, `file:` or `workspace:` a consumer cannot
     resolve, a required peer on no registry, an exact pin on a sibling, a
     package listing itself, a licence other than MIT or no `LICENSE`, a `files`
-    entry the tarball holds nothing under, test code shipped, and a scoped
+    entry the tarball holds nothing under, test code shipped (`tarball.ts` also refuses a `.aot.ts`), and a scoped
     package whose `publishConfig` is not
     `{ registry: "https://registry.npmjs.org", access: "public" }`. `siblings.ts` holds the
     sibling-range rule: a sibling range must be exactly the one its
@@ -158,11 +166,16 @@ closes it on the next green run.
     reach a consumer (the package's own, or an `@types` package it declares).
   - `emit.ts` emits the declarations of each package's `test/declarations/*.ts`
     against the install under a consumer's strict settings (TS2883 when an
-    inferred type names one the entry does not export).
+    inferred type names one the entry does not export), under `bundler` and
+    under `nodenext`.
+  - `consumer.ts` type-checks one consumer of every declared subpath with
+    `skipLibCheck: false`, under `nodenext` and `bundler`. An error in a
+    `@softistx` package or in the probe fails; one inside a third-party package
+    is counted and printed.
   - An unbuilt package stops at the first stage with `<package>: no dist/`.
-  These modules and their specs, and `verify-artifacts.ts`, are byte-for-byte
-  nxgt-data's; fix a drift in nxgt-data first. Only `install.ts` and
-  `verify-artifacts.ts` differ (see below).
+  These modules and their specs, and `verify-artifacts.ts`, follow nxgt-data's;
+  fix a shared defect in nxgt-data first. `consumer.ts` and its spec are
+  alxia's (see below).
 
 ## Releases: public on npmjs, through `publish.yml`
 
@@ -192,7 +205,7 @@ closes it on the next green run.
   `scripts/publish/*`) packs each package once, publishes that tarball in
   dependency order, and skips a version already on npmjs (`isPublished`: a 404
   means not published, any other failure throws). An E409 "previously staged"
-  counts as published. After a publish the tarball's sha512 is compared with
+  and a 403 "previously published" count as published. After a publish the tarball's sha512 is compared with
   npmjs's `dist.integrity` (a difference warns). Each publish gets a throwaway
   bunfig that reads `$NPM_TOKEN`; nothing is written to `~/.npmrc`.
   `PUBLISH_DRY_RUN=1` adds `--dry-run`: a dry run needs no token (it reads
@@ -207,20 +220,22 @@ closes it on the next green run.
 
 `scripts/publish.ts`, `scripts/publish/*` and `.github/workflows/publish.yml`
 are verbatim copies of nxgt-core's, which is canonical (see "Copied from elsewhere").
-Local differences: none (`cmp` against nxgt-core's), except the retry
-described in the next paragraph and in the "Copied from elsewhere" table.
+Local differences: the retry described in the next paragraph and in the
+"Copied from elsewhere" table, and the 403 "previously published" answer counted
+as published (`targets.ts`, as nxgt-data does).
 
 A transient npmjs failure ("Failed to save packument", a 5xx or 429 status, a
 dropped or refused connection) is retried: 3 attempts in all, waits of 10 s
 and 30 s (`scripts/publish/retry.ts`). The registry is asked again before each
 retry and once after the last attempt, so a publish that landed counts as
-published. A 401, 403, 404 or 409 is never retried.
+published. A 401, 403, 404 or 409 is never retried (a 403 "previously
+published" is already a success).
 
 ### Copied from elsewhere
 
 | Files | Canonical source | Notes |
 | --- | --- | --- |
-| `scripts/publish.ts`, `scripts/publish/*` (specs included) and `.github/workflows/publish.yml` | nxgt-core's copy is canonical (the nxgt-http and nxgt-mail copies drift from it in comments, and nxgt-mail also has a docs-pinning step) | Verbatim copies, no local difference except the retry (row below; last re-copied from nxgt-core abb0ef3); change nxgt-core's first, then every copy. `close-released-issues-copy.spec.ts` is not copied: it reads nxgt-core's `plugins/` folder. |
+| `scripts/publish.ts`, `scripts/publish/*` (specs included) and `.github/workflows/publish.yml` | nxgt-core's copy is canonical (the nxgt-http and nxgt-mail copies drift from it in comments, and nxgt-mail also has a docs-pinning step) | Copies, with the local differences of the retry (row below) and of the 403 answer (last re-copied from nxgt-core abb0ef3); change nxgt-core's first, then every copy. `close-released-issues-copy.spec.ts` is not copied: it reads nxgt-core's `plugins/` folder. |
 | `scripts/publish/retry.ts` and `retry.spec.ts` | nxgt-data's copy (softistx/nxgt-data#461; also nxgt-janus#1032, nxgt-core#461, nxgt-http#209) | Byte copies: the retry of a transient npmjs failure, not shared since each repository releases on its own; a fix to one belongs in the others. `package.ts` wires it in (`Deps.sleep`); that file, `package.spec.ts` and `package.retry.spec.ts` follow nxgt-core's. |
 | `scripts/close-released-issues.ts`, `-lib.ts`, `-git.ts` and `.spec.ts` | `plugins/nxgt-issues/scripts/release/` in the plugins repository; nxgt-core holds the same | Byte-for-byte copies (no copy spec: the plugin is not in this repository; compare by hand with `cmp` against nxgt-core's). Run by the `close-issues` job of `publish.yml` after a publish. |
 
@@ -252,6 +267,6 @@ published. A 401, 403, 404 or 409 is never retried.
   since there are no services to start.
 - The artifact probe and the verify temp folder are named `nxgt-di-*`
   (`scripts/artifacts/install.ts`, `scripts/verify-artifacts.ts`), not
-  `nxgt-data-*`. These are the only two lines in `scripts/artifacts/` and
-  `scripts/verify-artifacts.ts` that differ from nxgt-data's; every other file
-  there is identical (`cmp`), `scripts/tsconfig.json` included.
+  `nxgt-data-*`.
+- `scripts/artifacts/consumer.ts` and `consumer.spec.ts` are alxia's, without
+  its list of known upstream failures; `verify-artifacts.ts` runs it last.
