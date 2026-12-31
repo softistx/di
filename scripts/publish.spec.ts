@@ -194,7 +194,28 @@ describe('the one registry', () => {
 	});
 });
 
+const PUBLISHED_403 =
+	'403 Forbidden: https://registry.npmjs.org/@softistx%2fimage\n\n - You cannot publish over the previously published versions: 0.8.1.';
+const NO_RIGHT_403 =
+	'403 Forbidden: https://registry.npmjs.org/@softistx%2fimage\n\n - You do not have permission to publish "@softistx/image". Are you logged in as the correct user?';
+
 describe('publish', () => {
+	test('a 403 on a published version is skipped, not failed', () => {
+		expect(isAlreadyPublishedError(PUBLISHED_403)).toBe(true);
+		expect(publishVerdict(false, PUBLISHED_403)).toBe('skipped');
+		expect(
+			publishVerdict(
+				false,
+				'npm error code E403\nnpm error 403 403 Forbidden - You cannot publish over the previously published versions: 1.0.0.',
+			),
+		).toBe('skipped');
+	});
+
+	test('a 403 for a missing right still fails', () => {
+		expect(isAlreadyPublishedError(NO_RIGHT_403)).toBe(false);
+		expect(publishVerdict(false, NO_RIGHT_403)).toBe('failed');
+	});
+
 	test('E409 "previously staged" counts as published', () => {
 		expect(
 			isAlreadyPublishedError(

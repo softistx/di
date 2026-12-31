@@ -19,7 +19,7 @@ Your `tsconfig.json` needs:
 ```jsonc
 {
   "compilerOptions": {
-    "moduleResolution": "bundler", // `nodenext` is not supported
+    "moduleResolution": "bundler", // or "nodenext"
     "strict": true // strictFunctionTypes: provide order for annotated factories
   }
 }

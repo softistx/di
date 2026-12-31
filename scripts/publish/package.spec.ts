@@ -117,6 +117,31 @@ describe('publishPackage', () => {
 	});
 });
 
+describe('publishPackage, a 403 from npmjs', () => {
+	test('a 403 on a published version counts as published: up to date, no tag', async () => {
+		publishOutput = {
+			ok: false,
+			output:
+				'403 Forbidden: https://registry.npmjs.org/@softistx%2fredis\n\n - You cannot publish over the previously published versions: 1.0.0.',
+		};
+
+		expect(await publishPackage(pkg, '/tmp', undefined, deps)).toBe(
+			'up-to-date',
+		);
+		expect(tags).toEqual([]);
+	});
+
+	test('a 403 for a missing right is a failure', async () => {
+		publishOutput = {
+			ok: false,
+			output:
+				'403 Forbidden: https://registry.npmjs.org/@softistx%2fredis\n\n - You do not have permission to publish "@softistx/redis".',
+		};
+
+		expect(await publishPackage(pkg, '/tmp', undefined, deps)).toBe('failed');
+	});
+});
+
 describe('publishPackage, one tarball', () => {
 	test('publishes the tarball it packed', async () => {
 		await publishPackage(pkg, '/tmp', undefined, deps);
