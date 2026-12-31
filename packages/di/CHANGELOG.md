@@ -1,5 +1,13 @@
 # @softistx/di
 
+## 0.3.3
+
+### Patch Changes
+
+- [#46](https://github.com/softistx/di/pull/46) [`ee766c4`](https://github.com/softistx/di/commit/ee766c45a28518c5f9fd7cb96dae32c9e448b65f) Thanks [@SteveGT96](https://github.com/SteveGT96)! - The type declarations now resolve under `moduleResolution: "nodenext"` (and
+  `node16`), not only `bundler`: their relative imports carry the `.js` extension.
+  Declaration maps (`.d.ts.map`) are no longer published.
+
 ## 0.3.2
 
 ### Patch Changes
