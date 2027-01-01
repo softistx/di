@@ -22,5 +22,5 @@ A skill that is genuinely only about this repository goes in
 
 ## Keeping it that way
 
-Add new agent guidance to `AGENTS.md`, never here. This file should only ever
+Add new agent guidance to `AGENTS.md` or `docs/agents/`, never here. This file should only ever
 grow content that is genuinely Claude Code-specific.
