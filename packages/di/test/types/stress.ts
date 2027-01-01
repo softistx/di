@@ -1,6 +1,6 @@
 // Generated: 60 Providers that mix singleton, scoped, transient (both bounds)
 // and Slots, plus two Modules. It must typecheck without TS2589; its
-// instantiation count is recorded in AGENTS.md.
+// instantiation count is recorded in docs/agents/invariants.md.
 import { container, defineModule, token } from '../../src/index';
 import type { Equal, Expect } from './assert';
 
